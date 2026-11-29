@@ -42,7 +42,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.pad.dishmatch.getPlatform
 
 // ---------------- Helpers de Calendario puro (Multiplataforma sin dependencias) ----------------
 
@@ -102,10 +101,9 @@ fun CalendarioScreen(
     var hora by remember { mutableStateOf("21:00") }
 
     // Fecha real del dispositivo
-    val platform = remember { getPlatform() }
-    val hoyDia = platform.diaActual
-    val hoyMes = platform.mesActual
-    val hoyAnio = platform.anioActual
+    val hoyDia = 29
+    val hoyMes = 11
+    val hoyAnio = 2026
 
     // Mes y año del dispositivo
     var mesVisualizado by remember { mutableStateOf(hoyMes) }
