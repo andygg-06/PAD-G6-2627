@@ -7,6 +7,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -51,13 +52,30 @@ fun App(
             val auth = remember { AuthRepositoryImpl() }
             var cuenta by remember { mutableStateOf(auth.cuentaActual()) }
 
-            var pantallaActual by remember {
-                mutableStateOf(if (cuenta == null) "login" else (toScreen ?: "principal"))
+            // Pila de navegacion (Backstack LIFO)
+            val pilaNavegacion = remember {
+                mutableStateListOf(if (cuenta == null) "login" else (toScreen ?: "principal"))
+            }
+            val pantallaActual = pilaNavegacion.lastOrNull() ?: "principal"
+
+            fun navegarA(pantalla: String) {
+                pilaNavegacion.add(pantalla)
+            }
+
+            fun volverAtras() {
+                if (pilaNavegacion.size > 1) {
+                    pilaNavegacion.removeAt(pilaNavegacion.lastIndex)
+                }
+            }
+
+            fun reiniciarA(pantalla: String) {
+                pilaNavegacion.clear()
+                pilaNavegacion.add(pantalla)
             }
 
             LaunchedEffect(toScreen) {
                 if (cuenta != null) toScreen?.let {
-                    pantallaActual = it
+                    navegarA(it)
                     onPantallaAbierta()
                 }
             }
@@ -81,13 +99,13 @@ fun App(
                             is ResultadoAuth.Exito -> {
                                 cuenta = r.cuenta
                                 perfil = r.cuenta.perfil
-                                pantallaActual = "principal"
+                                reiniciarA("principal")
                                 null
                             }
                             is ResultadoAuth.Fallo -> r.mensaje
                         }
                     },
-                    onIrRegistro = { pantallaActual = "registro" }
+                    onIrRegistro = { navegarA("registro") }
                 )
 
                 "registro" -> RegistroScreen(
@@ -96,30 +114,30 @@ fun App(
                             is ResultadoAuth.Exito -> {
                                 cuenta = r.cuenta
                                 perfil = r.cuenta.perfil
-                                pantallaActual = "perfil"
+                                reiniciarA("perfil")
                                 null
                             }
                             is ResultadoAuth.Fallo -> r.mensaje
                         }
                     },
-                    onVolverLogin = { pantallaActual = "login" }
+                    onVolverLogin = { volverAtras() }
                 )
 
                 "principal" -> PaginaPrincipal(
                     proximaCita = calendarioState.todasLasCitas.firstOrNull(),
-                    onIrCalendario = { pantallaActual = "calendario" },
-                    onIrMapa = { pantallaActual = "mapa" },
-                    onIrAjustes = { pantallaActual = "ajustes" },
-                    onIrPerfil = { pantallaActual = "perfil" },
-                    onIrConocer = { personaElegida = null; restauranteElegido = null; pantallaActual = "conocer" },
-                    onIrRestaurante = { personaElegida = null; restauranteElegido = null; pantallaActual = "restaurante" }
+                    onIrCalendario = { navegarA("calendario") },
+                    onIrMapa = { navegarA("mapa") },
+                    onIrAjustes = { navegarA("ajustes") },
+                    onIrPerfil = { navegarA("perfil") },
+                    onIrConocer = { personaElegida = null; restauranteElegido = null; navegarA("conocer") },
+                    onIrRestaurante = { personaElegida = null; restauranteElegido = null; navegarA("restaurante") }
                 )
 
                 "calendario" -> CalendarioScreenRoot(
                     viewModel = calendarioViewModel,
                     onVolverClick = {
                         planPendiente = null
-                        pantallaActual = "principal"
+                        volverAtras()
                     },
                     textoPlanPendiente = planPendiente?.let { (p, r) ->
                         "Tu plan con ${p.nombre} en ${r.nom}"
@@ -144,25 +162,25 @@ fun App(
                             planPendiente = null
                             personaElegida = null
                             restauranteElegido = null
+                            reiniciarA("principal")
                         }
                     }
                 )
 
                 "mapa" -> MapaScreenRoot(
                     viewModel = mapaViewModel,
-                    onVolverClick = { pantallaActual = "principal" }
+                    onVolverClick = { volverAtras() }
                 )
 
                 "ajustes" -> AjustesScreenRoot(
                     viewModel = ajustesViewModel,
-                    onVolverClick = { pantallaActual = "principal" }
+                    onVolverClick = { volverAtras() }
                 )
 
                 "perfil" -> PerfilScreen(
                     perfil = perfil,
                     onGuardar = { perfil = it; perfilRepo.guardarPerfil(it) },
-
-                    onVolverClick = { pantallaActual = "principal" },
+                    onVolverClick = { volverAtras() },
                     onCerrarSesion = {
                         auth.cerrarSesion()
                         cuenta = null
@@ -170,7 +188,7 @@ fun App(
                         personaElegida = null
                         restauranteElegido = null
                         planPendiente = null
-                        pantallaActual = "login"
+                        reiniciarA("login")
                     }
                 )
 
@@ -178,26 +196,29 @@ fun App(
                     miPerfil = perfil,
                     persona = personaElegida,
                     repository = restauranteRepo,
-                    onVolverClick = { personaElegida = null; pantallaActual = "principal" },
-                    onCrearRestauranteClick = { pantallaActual = "crear_restaurante" },
+                    onVolverClick = {
+                        personaElegida = null
+                        volverAtras()
+                    },
+                    onCrearRestauranteClick = { navegarA("crear_restaurante") },
                     onElegir = { r, luegoPersona ->
                         restauranteElegido = r
                         val p = personaElegida
                         if (p != null) {
-                            pantallaActual = "recomendacion"
+                            navegarA("recomendacion")
                         } else if (luegoPersona) {
-                            pantallaActual = "conocer"
+                            navegarA("conocer")
                         } else {
-                            pantallaActual = "recomendacion"
+                            navegarA("recomendacion")
                         }
                     }
                 )
 
                 "crear_restaurante" -> CrearRestauranteScreen(
-                    onVolverClick = { pantallaActual = "restaurante" },
+                    onVolverClick = { volverAtras() },
                     onGuardarRestaurante = { nuevo ->
                         restauranteRepo.agregarRestaurante(nuevo)
-                        pantallaActual = "restaurante"
+                        volverAtras()
                     }
                 )
 
@@ -205,14 +226,17 @@ fun App(
                     miPerfil = perfil,
                     restaurante = restauranteElegido,
                     repository = conocerRepo,
-                    onVolverClick = { restauranteElegido = null; pantallaActual = "principal" },
+                    onVolverClick = {
+                        restauranteElegido = null
+                        volverAtras()
+                    },
                     onQuedar = { p ->
                         personaElegida = p
                         val r = restauranteElegido
                         if (r != null) {
-                            pantallaActual = "recomendacion"
+                            navegarA("recomendacion")
                         } else {
-                            pantallaActual = "restaurante"
+                            navegarA("restaurante")
                         }
                     }
                 )
@@ -222,16 +246,16 @@ fun App(
                     persona = personaElegida,
                     restaurante = restauranteElegido,
                     onVolverClick = {
-                        pantallaActual = "principal"
+                        volverAtras()
                     },
                     onConfirmarPlan = {
                         val p = personaElegida
                         val r = restauranteElegido
                         if (p != null && r != null) {
                             planPendiente = p to r
-                            pantallaActual = "calendario"
+                            navegarA("calendario")
                         } else {
-                            pantallaActual = "principal"
+                            reiniciarA("principal")
                         }
                     }
                 )
