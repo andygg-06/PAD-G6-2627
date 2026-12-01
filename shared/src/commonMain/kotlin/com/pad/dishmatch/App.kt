@@ -1,6 +1,5 @@
 package com.pad.dishmatch
 
-import ConocerScreen
 import PerfilScreen
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
@@ -14,6 +13,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pad.dishmatch.di.AppContainer
+import com.pad.dishmatch.di.DefaultAppContainer
 import com.pad.dishmatch.features.ajustes.presentation.AjustesScreenRoot
 import com.pad.dishmatch.features.ajustes.presentation.AjustesViewModel
 import com.pad.dishmatch.features.autentificacion.data.AuthRepositoryImpl
@@ -22,7 +23,8 @@ import com.pad.dishmatch.features.autentificacion.presentation.LoginScreen
 import com.pad.dishmatch.features.autentificacion.presentation.RegistroScreen
 import com.pad.dishmatch.features.calendario.presentation.CalendarioScreenRoot
 import com.pad.dishmatch.features.calendario.presentation.CalendarioViewModel
-import com.pad.dishmatch.features.conocer.data.ConocerRepositoryImpl
+import com.pad.dishmatch.features.conocer.presentation.ConocerViewModel
+import com.pad.dishmatch.features.conocer.ui.ConocerScreenRoot
 import com.pad.dishmatch.features.mapa.presentation.MapaScreenRoot
 import com.pad.dishmatch.features.mapa.presentation.MapaViewModel
 import com.pad.dishmatch.features.miperfil.data.PerfilRepositoryImpl
@@ -36,9 +38,15 @@ import com.pad.dishmatch.model.Restaurante
 import com.pad.dishmatch.ui.home.PaginaPrincipal
 import com.pad.dishmatch.ui.theme.TemaDishMatch
 
+/**
+ * @param appContainer contenedor de dependencias. Viene con un valor por
+ *   defecto para que escritorio y web no tengan que construirlo; en Android lo
+ *   pasa MainActivity, que es la dueña del ciclo de vida.
+ */
 @Composable
 @Preview
 fun App(
+    appContainer: AppContainer = DefaultAppContainer(),
     toScreen: String? = null,
     onProgramarRecordatorio: (titulo: String, mensaje: String) -> Unit = { _, _ -> },
     onPantallaAbierta: () -> Unit = {}
@@ -85,7 +93,16 @@ fun App(
             val calendarioViewModel = remember { CalendarioViewModel() }
             val calendarioState by calendarioViewModel.state.collectAsStateWithLifecycle()
             val mapaViewModel = remember { MapaViewModel() }
-            val conocerRepo = remember { ConocerRepositoryImpl() }
+
+            // El ViewModel recibe casos de uso del contenedor: desde aquí ya no
+            // se crea ningún repositorio a mano
+            val conocerViewModel = remember {
+                ConocerViewModel(
+                    obtenerCandidatosUseCase = appContainer.obtenerCandidatosUseCase,
+                    proponerQuedadaUseCase = appContainer.proponerQuedadaUseCase
+                )
+            }
+
             val restauranteRepo = remember { RestauranteRepositoryImpl() }
             val perfilRepo = remember { PerfilRepositoryImpl(auth) }
             var personaElegida by remember { mutableStateOf<Perfil?>(null) }
@@ -222,10 +239,10 @@ fun App(
                     }
                 )
 
-                "conocer" -> ConocerScreen(
+                "conocer" -> ConocerScreenRoot(
+                    viewModel = conocerViewModel,
                     miPerfil = perfil,
                     restaurante = restauranteElegido,
-                    repository = conocerRepo,
                     onVolverClick = {
                         restauranteElegido = null
                         volverAtras()

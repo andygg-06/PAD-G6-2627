@@ -1,11 +1,18 @@
-package com.pad.dishmatch.features.conocer.data
+package com.pad.dishmatch.features.conocer.data.repository
 
-import com.pad.dishmatch.features.conocer.domain.ConocerRepository
+import com.pad.dishmatch.features.conocer.domain.repository.ConocerRepository
 import com.pad.dishmatch.model.AdjPersonas
 import com.pad.dishmatch.model.AdjPlato
 import com.pad.dishmatch.model.AdjRestaurante
 import com.pad.dishmatch.model.Perfil
 
+/**
+ * Implementación del repositorio de "conocer gente".
+ *
+ * Es la única clase que sabe de dónde salen realmente los datos. De momento son
+ * perfiles de ejemplo incluidos en la aplicación; cuando exista el servidor,
+ * solo hay que cambiar el cuerpo de estos dos métodos y nada más se entera.
+ */
 class ConocerRepositoryImpl : ConocerRepository {
 
     private val candidatos = listOf(
@@ -32,10 +39,11 @@ class ConocerRepositoryImpl : ConocerRepository {
         )
     )
 
-    override fun obtenerCandidatos(): List<Perfil> = candidatos
+    override suspend fun obtenerCandidatos(): List<Perfil> = candidatos
 
-    override fun proponerQuedada(personaId: String): Boolean {
-        //envia la propuesta al servidor
+    override suspend fun proponerQuedada(personaId: String): Boolean {
+        // Aquí se enviaría la propuesta al servidor. Sin servidor todavía,
+        // damos la propuesta por registrada.
         return true
     }
 }
