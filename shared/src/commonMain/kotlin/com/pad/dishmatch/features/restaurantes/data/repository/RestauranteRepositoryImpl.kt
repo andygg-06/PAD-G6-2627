@@ -1,11 +1,19 @@
-package com.pad.dishmatch.features.restaurantes.data
+package com.pad.dishmatch.features.restaurantes.data.repository
 
-import com.pad.dishmatch.features.restaurantes.domain.RestauranteRepository
+import com.pad.dishmatch.features.restaurantes.domain.repository.RestauranteRepository
 import com.pad.dishmatch.model.AdjPlato
 import com.pad.dishmatch.model.AdjRestaurante
 import com.pad.dishmatch.model.Plato
 import com.pad.dishmatch.model.Restaurante
 
+/**
+ * Implementación del repositorio de locales.
+ *
+ * El catálogo es de ejemplo y vive dentro de la aplicación. Los locales que
+ * crea el usuario se añaden a esta misma lista, así que se mantienen mientras
+ * la aplicación siga abierta; con servidor, este sería el único fichero a
+ * cambiar.
+ */
 class RestauranteRepositoryImpl : RestauranteRepository {
 
     private val restaurantes = mutableListOf(
@@ -47,9 +55,9 @@ class RestauranteRepositoryImpl : RestauranteRepository {
         )
     )
 
-    override fun obtenerRestaurantes(): List<Restaurante> = restaurantes.toList()
+    override suspend fun obtenerRestaurantes(): List<Restaurante> = restaurantes.toList()
 
-    override fun agregarRestaurante(restaurante: Restaurante) {
+    override suspend fun agregarRestaurante(restaurante: Restaurante) {
         restaurantes.add(restaurante)
     }
 }

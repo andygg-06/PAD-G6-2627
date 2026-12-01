@@ -28,10 +28,11 @@ import com.pad.dishmatch.features.conocer.ui.ConocerScreenRoot
 import com.pad.dishmatch.features.mapa.presentation.MapaScreenRoot
 import com.pad.dishmatch.features.mapa.presentation.MapaViewModel
 import com.pad.dishmatch.features.miperfil.data.PerfilRepositoryImpl
-import com.pad.dishmatch.features.restaurantes.data.RestauranteRepositoryImpl
-import com.pad.dishmatch.features.restaurantes.presentation.RestauranteScreen
-import com.pad.dishmatch.features.restaurantes.presentation.RecomendacionPlatoScreen
 import com.pad.dishmatch.features.restaurantes.presentation.CrearRestauranteScreen
+import com.pad.dishmatch.features.restaurantes.presentation.RecomendacionPlatoViewModel
+import com.pad.dishmatch.features.restaurantes.presentation.RestaurantesViewModel
+import com.pad.dishmatch.features.restaurantes.ui.RecomendacionPlatoScreenRoot
+import com.pad.dishmatch.features.restaurantes.ui.RestaurantesScreenRoot
 import com.pad.dishmatch.model.Perfil
 import com.pad.dishmatch.model.Restaurante
 
@@ -103,7 +104,19 @@ fun App(
                 )
             }
 
-            val restauranteRepo = remember { RestauranteRepositoryImpl() }
+            val restaurantesViewModel = remember {
+                RestaurantesViewModel(
+                    obtenerRestaurantesUseCase = appContainer.obtenerRestaurantesUseCase,
+                    agregarRestauranteUseCase = appContainer.agregarRestauranteUseCase
+                )
+            }
+
+            val recomendacionViewModel = remember {
+                RecomendacionPlatoViewModel(
+                    recomendarPlatoUseCase = appContainer.recomendarPlatoUseCase
+                )
+            }
+
             val perfilRepo = remember { PerfilRepositoryImpl(auth) }
             var personaElegida by remember { mutableStateOf<Perfil?>(null) }
             var restauranteElegido by remember { mutableStateOf<Restaurante?>(null) }
@@ -209,10 +222,10 @@ fun App(
                     }
                 )
 
-                "restaurante" -> RestauranteScreen(
+                "restaurante" -> RestaurantesScreenRoot(
+                    viewModel = restaurantesViewModel,
                     miPerfil = perfil,
                     persona = personaElegida,
-                    repository = restauranteRepo,
                     onVolverClick = {
                         personaElegida = null
                         volverAtras()
@@ -234,7 +247,8 @@ fun App(
                 "crear_restaurante" -> CrearRestauranteScreen(
                     onVolverClick = { volverAtras() },
                     onGuardarRestaurante = { nuevo ->
-                        restauranteRepo.agregarRestaurante(nuevo)
+                        // El alta pasa por el ViewModel: App ya no toca datos
+                        restaurantesViewModel.agregarRestaurante(nuevo)
                         volverAtras()
                     }
                 )
@@ -258,7 +272,8 @@ fun App(
                     }
                 )
 
-                "recomendacion" -> RecomendacionPlatoScreen(
+                "recomendacion" -> RecomendacionPlatoScreenRoot(
+                    viewModel = recomendacionViewModel,
                     miPerfil = perfil,
                     persona = personaElegida,
                     restaurante = restauranteElegido,
