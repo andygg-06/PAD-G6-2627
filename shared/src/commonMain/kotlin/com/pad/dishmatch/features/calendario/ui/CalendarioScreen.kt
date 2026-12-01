@@ -1,4 +1,4 @@
-package com.pad.dishmatch.features.calendario.presentation
+package com.pad.dishmatch.features.calendario.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -42,6 +42,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pad.dishmatch.features.calendario.presentation.CalendarioAction
+import com.pad.dishmatch.features.calendario.presentation.CalendarioState
+import com.pad.dishmatch.features.calendario.presentation.CalendarioViewModel
 
 // ---------------- Helpers de Calendario puro (Multiplataforma sin dependencias) ----------------
 

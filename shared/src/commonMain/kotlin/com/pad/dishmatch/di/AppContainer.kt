@@ -4,6 +4,11 @@ import com.pad.dishmatch.features.conocer.data.repository.ConocerRepositoryImpl
 import com.pad.dishmatch.features.conocer.domain.repository.ConocerRepository
 import com.pad.dishmatch.features.conocer.domain.usecase.ObtenerCandidatosUseCase
 import com.pad.dishmatch.features.conocer.domain.usecase.ProponerQuedadaUseCase
+import com.pad.dishmatch.features.calendario.data.repository.CalendarioRepositoryImpl
+import com.pad.dishmatch.features.calendario.domain.repository.CalendarioRepository
+import com.pad.dishmatch.features.calendario.domain.usecase.CancelarCitaUseCase
+import com.pad.dishmatch.features.calendario.domain.usecase.GuardarPlanUseCase
+import com.pad.dishmatch.features.calendario.domain.usecase.ObtenerCitasUseCase
 import com.pad.dishmatch.features.restaurantes.data.repository.RestauranteRepositoryImpl
 import com.pad.dishmatch.features.restaurantes.domain.repository.RestauranteRepository
 import com.pad.dishmatch.features.restaurantes.domain.usecase.AgregarRestauranteUseCase
@@ -27,6 +32,11 @@ interface AppContainer {
     val obtenerRestaurantesUseCase: ObtenerRestaurantesUseCase
     val agregarRestauranteUseCase: AgregarRestauranteUseCase
     val recomendarPlatoUseCase: RecomendarPlatoUseCase
+
+    // calendario
+    val obtenerCitasUseCase: ObtenerCitasUseCase
+    val guardarPlanUseCase: GuardarPlanUseCase
+    val cancelarCitaUseCase: CancelarCitaUseCase
 }
 
 /**
@@ -48,6 +58,10 @@ class DefaultAppContainer : AppContainer {
         RestauranteRepositoryImpl()
     }
 
+    private val calendarioRepository: CalendarioRepository by lazy {
+        CalendarioRepositoryImpl()
+    }
+
     override val obtenerCandidatosUseCase: ObtenerCandidatosUseCase by lazy {
         ObtenerCandidatosUseCase(repository = conocerRepository)
     }
@@ -67,5 +81,17 @@ class DefaultAppContainer : AppContainer {
     // No necesita repositorio: trabaja sobre la carta del local ya elegido
     override val recomendarPlatoUseCase: RecomendarPlatoUseCase by lazy {
         RecomendarPlatoUseCase()
+    }
+
+    override val obtenerCitasUseCase: ObtenerCitasUseCase by lazy {
+        ObtenerCitasUseCase(repository = calendarioRepository)
+    }
+
+    override val guardarPlanUseCase: GuardarPlanUseCase by lazy {
+        GuardarPlanUseCase(repository = calendarioRepository)
+    }
+
+    override val cancelarCitaUseCase: CancelarCitaUseCase by lazy {
+        CancelarCitaUseCase(repository = calendarioRepository)
     }
 }

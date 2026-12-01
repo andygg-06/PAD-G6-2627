@@ -21,7 +21,7 @@ import com.pad.dishmatch.features.autentificacion.data.AuthRepositoryImpl
 import com.pad.dishmatch.features.autentificacion.domain.ResultadoAuth
 import com.pad.dishmatch.features.autentificacion.presentation.LoginScreen
 import com.pad.dishmatch.features.autentificacion.presentation.RegistroScreen
-import com.pad.dishmatch.features.calendario.presentation.CalendarioScreenRoot
+import com.pad.dishmatch.features.calendario.ui.CalendarioScreenRoot
 import com.pad.dishmatch.features.calendario.presentation.CalendarioViewModel
 import com.pad.dishmatch.features.conocer.presentation.ConocerViewModel
 import com.pad.dishmatch.features.conocer.ui.ConocerScreenRoot
@@ -91,7 +91,13 @@ fun App(
 
             var perfil by remember { mutableStateOf(cuenta?.perfil ?: Perfil()) }
 
-            val calendarioViewModel = remember { CalendarioViewModel() }
+            val calendarioViewModel = remember {
+                CalendarioViewModel(
+                    obtenerCitasUseCase = appContainer.obtenerCitasUseCase,
+                    guardarPlanUseCase = appContainer.guardarPlanUseCase,
+                    cancelarCitaUseCase = appContainer.cancelarCitaUseCase
+                )
+            }
             val calendarioState by calendarioViewModel.state.collectAsStateWithLifecycle()
             val mapaViewModel = remember { MapaViewModel() }
 

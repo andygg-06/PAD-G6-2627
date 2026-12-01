@@ -1,85 +1,101 @@
 package com.pad.dishmatch.features.calendario.presentation
 
 import androidx.lifecycle.ViewModel
-import com.pad.dishmatch.features.calendario.data.CalendarioRepositoryImpl
-import com.pad.dishmatch.features.calendario.domain.CalendarioRepository
-import com.pad.dishmatch.features.calendario.domain.Cita
+import androidx.lifecycle.viewModelScope
+import com.pad.dishmatch.features.calendario.domain.usecase.CancelarCitaUseCase
+import com.pad.dishmatch.features.calendario.domain.usecase.GuardarPlanUseCase
+import com.pad.dishmatch.features.calendario.domain.usecase.ObtenerCitasUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
+/**
+ * ViewModel del calendario.
+ *
+ * Recibe casos de uso del contenedor; ya no se construye el repositorio él
+ * solo. Las tres operaciones devuelven la lista actualizada, así que después
+ * de guardar o cancelar no hace falta volver a leer.
+ */
 class CalendarioViewModel(
-    private val repository: CalendarioRepository = CalendarioRepositoryImpl()
+    private val obtenerCitasUseCase: ObtenerCitasUseCase,
+    private val guardarPlanUseCase: GuardarPlanUseCase,
+    private val cancelarCitaUseCase: CancelarCitaUseCase
 ) : ViewModel() {
 
-    private val todasLasCitas = repository.getCitas()
+    private val _state = MutableStateFlow(CalendarioState())
+    val state: StateFlow<CalendarioState> = _state.asStateFlow()
 
-    private val _state = MutableStateFlow(
-        CalendarioState(
-            diaSeleccionado = 14,
-            todasLasCitas = todasLasCitas,
-            citasDelDia = todasLasCitas.filter { it.diaMes == 14 }
-        )
-    )
-    val state = _state.asStateFlow()
+    init {
+        refrescar()
+    }
 
-    /** Vuelve a leer del repositorio: lo llama la pantalla cada vez que se abre */
+    /** Relee las citas: la pantalla lo llama cada vez que se abre. */
     fun refrescar() {
-        val actualizadas = repository.getCitas()
-        _state.update { estado ->
-            estado.copy(
-                todasLasCitas = actualizadas,
-                citasDelDia = actualizadas.filter { it.diaMes == estado.diaSeleccionado }
-            )
+        viewModelScope.launch {
+            _state.update { it.copy(isLoading = true, error = null) }
+
+            obtenerCitasUseCase()
+                .onSuccess { citas ->
+                    _state.update { it.copy(isLoading = false, todasLasCitas = citas) }
+                }
+                .onFailure { excepcion ->
+                    _state.update { it.copy(isLoading = false, error = excepcion.message) }
+                }
         }
     }
 
-    /** Guarda en el calendario el plan que el usuario acaba de confirmar */
+    /**
+     * Guarda el plan que el usuario acaba de confirmar.
+     *
+     * @param onGuardado se ejecuta solo si de verdad se ha guardado. Así quien
+     *   llama puede programar el recordatorio y navegar sin arriesgarse a
+     *   hacerlo cuando el guardado ha fallado.
+     */
     fun guardarPlan(
         personaNombre: String,
         restauranteNombre: String,
         ubicacion: String,
         dia: Int,
-        hora: String
+        hora: String,
+        onGuardado: () -> Unit = {}
     ) {
-        val nueva = Cita(
-            id = "plan-$dia-$hora-$personaNombre",
-            personaNombre = personaNombre,
-            restauranteNombre = restauranteNombre,
-            ubicacion = ubicacion,
-            fecha = "$dia de Noviembre",
-            hora = hora,
-            diaMes = dia
-        )
-        val actualizadas = repository.agregarCita(nueva)
-        _state.update { estado ->
-            estado.copy(
-                diaSeleccionado = dia,
-                todasLasCitas = actualizadas,
-                citasDelDia = actualizadas.filter { it.diaMes == dia }
+        viewModelScope.launch {
+            _state.update { it.copy(isLoading = true, error = null) }
+
+            guardarPlanUseCase(
+                personaNombre = personaNombre,
+                restauranteNombre = restauranteNombre,
+                ubicacion = ubicacion,
+                dia = dia,
+                hora = hora
             )
+                .onSuccess { citas ->
+                    _state.update {
+                        it.copy(isLoading = false, diaSeleccionado = dia, todasLasCitas = citas)
+                    }
+                    onGuardado()
+                }
+                .onFailure { excepcion ->
+                    _state.update { it.copy(isLoading = false, error = excepcion.message) }
+                }
         }
     }
 
     fun onAction(action: CalendarioAction) {
         when (action) {
-            is CalendarioAction.SeleccionarDia -> {
-                _state.update { estadoActual ->
-                    estadoActual.copy(
-                        diaSeleccionado = action.dia,
-                        citasDelDia = estadoActual.todasLasCitas.filter { it.diaMes == action.dia }
-                    )
-                }
-            }
+            is CalendarioAction.SeleccionarDia ->
+                _state.update { it.copy(diaSeleccionado = action.dia) }
 
-            is CalendarioAction.CancelarCita -> {
-                val citasActualizadas = repository.cancelarCita(action.id)
-                _state.update { estadoActual ->
-                    estadoActual.copy(
-                        todasLasCitas = citasActualizadas,
-                        citasDelDia = citasActualizadas.filter { it.diaMes == estadoActual.diaSeleccionado }
-                    )
-                }
+            is CalendarioAction.CancelarCita -> viewModelScope.launch {
+                cancelarCitaUseCase(action.id)
+                    .onSuccess { citas ->
+                        _state.update { it.copy(todasLasCitas = citas, error = null) }
+                    }
+                    .onFailure { excepcion ->
+                        _state.update { it.copy(error = excepcion.message) }
+                    }
             }
         }
     }
