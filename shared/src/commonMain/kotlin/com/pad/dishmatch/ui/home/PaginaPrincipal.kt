@@ -28,7 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.pad.dishmatch.features.calendario.domain.Cita
+import com.pad.dishmatch.features.calendario.domain.model.Cita
 import dishmatch.shared.generated.resources.Res
 import dishmatch.shared.generated.resources.ic_ajustes
 import dishmatch.shared.generated.resources.ic_calendario

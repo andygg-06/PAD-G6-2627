@@ -59,6 +59,9 @@ kotlin {
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
             implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
+            // Fecha y hora en commonMain: ninguna de las cuatro plataformas
+            // comparte una API de fechas, esta biblioteca las cubre todas
+            implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.7.1")
             implementation("com.russhwolf:multiplatform-settings-no-arg:1.3.0")
             implementation("org.kotlincrypto.hash:sha2:0.8.0")
         }

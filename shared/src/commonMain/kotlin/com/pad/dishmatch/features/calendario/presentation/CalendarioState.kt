@@ -1,6 +1,6 @@
 package com.pad.dishmatch.features.calendario.presentation
 
-import com.pad.dishmatch.features.calendario.domain.Cita
+import com.pad.dishmatch.features.calendario.domain.model.Cita
 
 /**
  * Estado de la pantalla del calendario.

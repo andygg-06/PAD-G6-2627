@@ -42,16 +42,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pad.dishmatch.core.fecha.Fechas
 import com.pad.dishmatch.features.calendario.presentation.CalendarioAction
 import com.pad.dishmatch.features.calendario.presentation.CalendarioState
 import com.pad.dishmatch.features.calendario.presentation.CalendarioViewModel
 
 // ---------------- Helpers de Calendario puro (Multiplataforma sin dependencias) ----------------
-
-private val nombresMeses = listOf(
-    "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-    "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
-)
 
 private fun esBisiesto(anio: Int): Boolean =
     (anio % 4 == 0 && anio % 100 != 0) || (anio % 400 == 0)
@@ -78,7 +74,7 @@ fun CalendarioScreenRoot(
     viewModel: CalendarioViewModel,
     onVolverClick: () -> Unit,
     textoPlanPendiente: String? = null,
-    onGuardarPlan: (dia: Int, hora: String) -> Unit = { _, _ -> }
+    onGuardarPlan: (dia: Int, mes: Int, anio: Int, hora: String) -> Unit = { _, _, _, _ -> }
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -99,14 +95,16 @@ fun CalendarioScreen(
     onAction: (CalendarioAction) -> Unit,
     onVolverClick: () -> Unit,
     textoPlanPendiente: String? = null,
-    onGuardarPlan: (dia: Int, hora: String) -> Unit = { _, _ -> }
+    onGuardarPlan: (dia: Int, mes: Int, anio: Int, hora: String) -> Unit = { _, _, _, _ -> }
 ) {
     var hora by remember { mutableStateOf("21:00") }
 
-    // Fecha real del dispositivo
-    val hoyDia = 29
-    val hoyMes = 11
-    val hoyAnio = 2026
+    // Fecha real del dispositivo. Antes eran tres números fijos, así que la
+    // aplicación creía que siempre era el 29 de noviembre de 2026
+    val hoy = remember { Fechas.hoy() }
+    val hoyDia = hoy.dayOfMonth
+    val hoyMes = hoy.monthNumber
+    val hoyAnio = hoy.year
 
     // Mes y año del dispositivo
     var mesVisualizado by remember { mutableStateOf(hoyMes) }
@@ -181,7 +179,7 @@ fun CalendarioScreen(
                                 )
                             }
                             Button(
-                                onClick = { onGuardarPlan(state.diaSeleccionado, hora) },
+                                onClick = { onGuardarPlan(state.diaSeleccionado, mesVisualizado, anioVisualizado, hora) },
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text("Guardar el día ${state.diaSeleccionado} a las $hora")
@@ -219,7 +217,7 @@ fun CalendarioScreen(
                             }
 
                             Text(
-                                text = "${nombresMeses[mesVisualizado - 1].uppercase()} $anioVisualizado",
+                                text = "${Fechas.nombreDelMes(mesVisualizado).uppercase()} $anioVisualizado",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 16.sp
                             )
@@ -260,7 +258,11 @@ fun CalendarioScreen(
                         val offsetInicio = diaSemanaPrimerDia(mesVisualizado, anioVisualizado)
                         val totalCeldas = offsetInicio + totalDias
                         val numSemanas = (totalCeldas + 6) / 7
-                        val diasConCita = state.todasLasCitas.map { it.diaMes }.toSet()
+                        // Solo los días del mes que se está mirando, no los de cualquier mes
+                        val diasConCita = state.todasLasCitas
+                            .filter { it.mes == mesVisualizado && it.anio == anioVisualizado }
+                            .map { it.diaMes }
+                            .toSet()
 
                         for (semana in 0 until numSemanas) {
                             Row(
@@ -279,7 +281,7 @@ fun CalendarioScreen(
                                             (anioVisualizado == hoyAnio && mesVisualizado < hoyMes) ||
                                             (anioVisualizado == hoyAnio && mesVisualizado == hoyMes && dia < hoyDia)
 
-                                        val tieneCita = diasConCita.contains(dia) && mesVisualizado == hoyMes
+                                        val tieneCita = diasConCita.contains(dia)
                                         val esSeleccionado = (dia == state.diaSeleccionado)
 
                                         val bgColor = when {

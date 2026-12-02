@@ -58,6 +58,8 @@ class CalendarioViewModel(
         restauranteNombre: String,
         ubicacion: String,
         dia: Int,
+        mes: Int,
+        anio: Int,
         hora: String,
         onGuardado: () -> Unit = {}
     ) {
@@ -69,6 +71,8 @@ class CalendarioViewModel(
                 restauranteNombre = restauranteNombre,
                 ubicacion = ubicacion,
                 dia = dia,
+                mes = mes,
+                anio = anio,
                 hora = hora
             )
                 .onSuccess { citas ->

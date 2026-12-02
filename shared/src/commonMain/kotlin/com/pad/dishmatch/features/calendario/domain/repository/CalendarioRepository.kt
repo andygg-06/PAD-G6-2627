@@ -1,6 +1,6 @@
 package com.pad.dishmatch.features.calendario.domain.repository
 
-import com.pad.dishmatch.features.calendario.domain.Cita
+import com.pad.dishmatch.features.calendario.domain.model.Cita
 
 /**
  * Interfaz del repositorio del calendario.

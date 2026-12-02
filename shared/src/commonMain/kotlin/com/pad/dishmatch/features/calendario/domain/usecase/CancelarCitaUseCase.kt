@@ -1,6 +1,6 @@
 package com.pad.dishmatch.features.calendario.domain.usecase
 
-import com.pad.dishmatch.features.calendario.domain.Cita
+import com.pad.dishmatch.features.calendario.domain.model.Cita
 import com.pad.dishmatch.features.calendario.domain.repository.CalendarioRepository
 
 /**
@@ -18,7 +18,7 @@ class CancelarCitaUseCase(
             return Result.failure(IllegalArgumentException("Cita no válida"))
         }
 
-        val restantes = repository.cancelarCita(id).sortedBy { it.diaMes }
+        val restantes = repository.cancelarCita(id).sortedWith(compareBy({ it.anio }, { it.mes }, { it.diaMes }))
         return Result.success(restantes)
     }
 }

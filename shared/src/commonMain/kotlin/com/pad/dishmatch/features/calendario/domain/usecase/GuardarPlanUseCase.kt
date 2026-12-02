@@ -1,6 +1,7 @@
 package com.pad.dishmatch.features.calendario.domain.usecase
 
-import com.pad.dishmatch.features.calendario.domain.Cita
+import com.pad.dishmatch.core.fecha.Fechas
+import com.pad.dishmatch.features.calendario.domain.model.Cita
 import com.pad.dishmatch.features.calendario.domain.repository.CalendarioRepository
 
 /**
@@ -19,35 +20,41 @@ class GuardarPlanUseCase(
         restauranteNombre: String,
         ubicacion: String,
         dia: Int,
+        mes: Int,
+        anio: Int,
         hora: String
     ): Result<List<Cita>> {
 
         if (personaNombre.isBlank() || restauranteNombre.isBlank()) {
             return Result.failure(IllegalArgumentException("Falta la persona o el local del plan"))
         }
-        if (dia !in 1..31) {
-            return Result.failure(IllegalArgumentException("Día no válido"))
+        if (dia !in 1..31 || mes !in 1..12) {
+            return Result.failure(IllegalArgumentException("Fecha no válida"))
         }
 
         // No puede haber dos planes con la misma persona el mismo día y hora
         val yaExiste = repository.getCitas().any {
-            it.diaMes == dia && it.hora == hora && it.personaNombre == personaNombre
+            it.diaMes == dia && it.mes == mes && it.anio == anio &&
+                it.hora == hora && it.personaNombre == personaNombre
         }
         if (yaExiste) {
             return Result.failure(IllegalStateException("Ya tienes ese plan guardado"))
         }
 
         val cita = Cita(
-            id = "plan-$dia-$hora-$personaNombre",
+            id = "plan-$anio-$mes-$dia-$hora-$personaNombre",
             personaNombre = personaNombre,
             restauranteNombre = restauranteNombre,
             ubicacion = ubicacion,
-            fecha = "$dia de Noviembre",
+            fecha = "$dia de ${Fechas.nombreDelMes(mes)}",
             hora = hora,
-            diaMes = dia
+            diaMes = dia,
+            mes = mes,
+            anio = anio
         )
 
-        val actualizadas = repository.agregarCita(cita).sortedBy { it.diaMes }
+        val actualizadas = repository.agregarCita(cita)
+            .sortedWith(compareBy({ it.anio }, { it.mes }, { it.diaMes }))
         return Result.success(actualizadas)
     }
 }

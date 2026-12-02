@@ -28,7 +28,7 @@ import com.pad.dishmatch.features.conocer.ui.ConocerScreenRoot
 import com.pad.dishmatch.features.mapa.presentation.MapaScreenRoot
 import com.pad.dishmatch.features.mapa.presentation.MapaViewModel
 import com.pad.dishmatch.features.miperfil.data.PerfilRepositoryImpl
-import com.pad.dishmatch.features.restaurantes.presentation.CrearRestauranteScreen
+import com.pad.dishmatch.features.restaurantes.ui.CrearRestauranteScreen
 import com.pad.dishmatch.features.restaurantes.presentation.RecomendacionPlatoViewModel
 import com.pad.dishmatch.features.restaurantes.presentation.RestaurantesViewModel
 import com.pad.dishmatch.features.restaurantes.ui.RecomendacionPlatoScreenRoot
@@ -178,7 +178,7 @@ fun App(
                     textoPlanPendiente = planPendiente?.let { (p, r) ->
                         "Tu plan con ${p.nombre} en ${r.nom}"
                     },
-                    onGuardarPlan = { dia, horaElegida ->
+                    onGuardarPlan = { dia, mes, anio, horaElegida ->
                         val plan = planPendiente
                         if (plan != null) {
                             calendarioViewModel.guardarPlan(
@@ -186,19 +186,25 @@ fun App(
                                 restauranteNombre = plan.second.nom,
                                 ubicacion = plan.second.ubicacion,
                                 dia = dia,
-                                hora = horaElegida
+                                mes = mes,
+                                anio = anio,
+                                hora = horaElegida,
+                                // Solo si la cita se ha guardado de verdad: así no
+                                // se programa un aviso de un plan que no existe
+                                onGuardado = {
+                                    if (ajustesState.ajustes.avisosCitas) {
+                                        onProgramarRecordatorio(
+                                            "Tienes plan",
+                                            "Has quedado con ${plan.first.nombre} en ${plan.second.nom} " +
+                                                "el día $dia a las $horaElegida"
+                                        )
+                                    }
+                                    planPendiente = null
+                                    personaElegida = null
+                                    restauranteElegido = null
+                                    reiniciarA("principal")
+                                }
                             )
-                            if (ajustesState.ajustes.avisosCitas) {
-                                onProgramarRecordatorio(
-                                    "Tienes plan",
-                                    "Has quedado con ${plan.first.nombre} en ${plan.second.nom} " +
-                                        "el día $dia a las $horaElegida"
-                                )
-                            }
-                            planPendiente = null
-                            personaElegida = null
-                            restauranteElegido = null
-                            reiniciarA("principal")
                         }
                     }
                 )

@@ -1,6 +1,6 @@
 package com.pad.dishmatch.features.calendario.domain.usecase
 
-import com.pad.dishmatch.features.calendario.domain.Cita
+import com.pad.dishmatch.features.calendario.domain.model.Cita
 import com.pad.dishmatch.features.calendario.domain.repository.CalendarioRepository
 
 /**
@@ -14,7 +14,7 @@ class ObtenerCitasUseCase(
 ) {
 
     suspend operator fun invoke(): Result<List<Cita>> {
-        val citas = repository.getCitas().sortedBy { it.diaMes }
+        val citas = repository.getCitas().sortedWith(compareBy({ it.anio }, { it.mes }, { it.diaMes }))
         return Result.success(citas)
     }
 }
