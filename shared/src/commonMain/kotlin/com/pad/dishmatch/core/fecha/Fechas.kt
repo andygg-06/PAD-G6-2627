@@ -10,6 +10,19 @@ import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
 /**
+ * El número del mes de una fecha, de 1 (Enero) a 12 (Diciembre).
+ *
+ * LocalDate.monthNumber está deprecada en kotlinx-datetime 0.7 y el aviso del
+ * compilador dice que se use `month`, pero `month` devuelve el enum Month, y
+ * la propiedad Month.number que daría el número todavía no existe en esta
+ * versión. Hasta que se pueda subir de versión, la cuenta se hace aquí y en un
+ * solo sitio: el enum está declarado en orden de calendario, así que Enero
+ * tiene ordinal 0.
+ */
+val LocalDate.numeroDeMes: Int
+    get() = month.ordinal + 1
+
+/**
  * Utilidades de fecha compartidas por toda la aplicación.
  *
  * Vive en `core` y no en una feature concreta porque no es de nadie: la
@@ -68,7 +81,7 @@ object Fechas {
         return try {
             LocalDateTime(anio, mes, dia, horas, minutos)
                 .toInstant(TimeZone.currentSystemDefault())
-        } catch (e: IllegalArgumentException) {
+        } catch (_: IllegalArgumentException) {
             null
         }
     }
