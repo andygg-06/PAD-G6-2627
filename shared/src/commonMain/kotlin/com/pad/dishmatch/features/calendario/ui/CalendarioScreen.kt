@@ -178,11 +178,38 @@ fun CalendarioScreen(
                                     label = { Text("Cena · 21:00") }
                                 )
                             }
+                            // El mismo criterio que aplica el caso de uso al
+                            // guardar, pero aquí solo sirve para no ofrecer un
+                            // botón que iba a fallar. El calendario ya impide
+                            // elegir un día pasado; esto cubre el caso que se
+                            // escapaba: hoy mismo, a una hora que ya ha pasado
+                            val momentoElegido = Fechas.instanteDe(
+                                anioVisualizado, mesVisualizado, state.diaSeleccionado, hora
+                            )
+                            val citaEnElPasado =
+                                momentoElegido == null || momentoElegido <= Fechas.ahora()
+
                             Button(
                                 onClick = { onGuardarPlan(state.diaSeleccionado, mesVisualizado, anioVisualizado, hora) },
+                                enabled = !citaEnElPasado,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Text("Guardar el día ${state.diaSeleccionado} a las $hora")
+                                Text(
+                                    if (citaEnElPasado) "Esa hora ya ha pasado"
+                                    else "Guardar el día ${state.diaSeleccionado} a las $hora"
+                                )
+                            }
+
+                            // Sin esto los fallos del caso de uso no se ven: el
+                            // usuario pulsa Guardar y no ocurre nada, por
+                            // ejemplo cuando ya tenía guardado ese mismo plan
+                            state.error?.let { mensaje ->
+                                Text(
+                                    text = mensaje,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.error
+                                )
                             }
                         }
                     }

@@ -39,6 +39,9 @@ import com.pad.dishmatch.model.Restaurante
 import com.pad.dishmatch.ui.home.PaginaPrincipal
 import com.pad.dishmatch.ui.theme.TemaDishMatch
 
+/** Sin espera: la confirmación tiene que salir en cuanto se guarda el plan. */
+private const val SIN_RETRASO = 0L
+
 /**
  * @param appContainer contenedor de dependencias. Viene con un valor por
  *   defecto para que escritorio y web no tengan que construirlo; en Android lo
@@ -49,7 +52,7 @@ import com.pad.dishmatch.ui.theme.TemaDishMatch
 fun App(
     appContainer: AppContainer = DefaultAppContainer(),
     toScreen: String? = null,
-    onProgramarRecordatorio: (titulo: String, mensaje: String) -> Unit = { _, _ -> },
+    onProgramarRecordatorio: (titulo: String, mensaje: String, delaySegundos: Long) -> Unit = { _, _, _ -> },
     onPantallaAbierta: () -> Unit = {}
 ) {
     val ajustesViewModel = remember { AjustesViewModel() }
@@ -95,7 +98,8 @@ fun App(
                 CalendarioViewModel(
                     obtenerCitasUseCase = appContainer.obtenerCitasUseCase,
                     guardarPlanUseCase = appContainer.guardarPlanUseCase,
-                    cancelarCitaUseCase = appContainer.cancelarCitaUseCase
+                    cancelarCitaUseCase = appContainer.cancelarCitaUseCase,
+                    calcularAvisoDeCitaUseCase = appContainer.calcularAvisoDeCitaUseCase
                 )
             }
             val calendarioState by calendarioViewModel.state.collectAsStateWithLifecycle()
@@ -191,13 +195,31 @@ fun App(
                                 hora = horaElegida,
                                 // Solo si la cita se ha guardado de verdad: así no
                                 // se programa un aviso de un plan que no existe
-                                onGuardado = {
+                                onGuardado = { segundosHastaElAviso ->
+                                    // Solo si el usuario quiere avisos de citas
                                     if (ajustesState.ajustes.avisosCitas) {
+
+                                        // Dos avisos con dos propósitos: la
+                                        // confirmación sale enseguida y dice que
+                                        // el plan ha quedado guardado
                                         onProgramarRecordatorio(
-                                            "Tienes plan",
+                                            "Plan confirmado",
                                             "Has quedado con ${plan.first.nombre} en ${plan.second.nom} " +
-                                                "el día $dia a las $horaElegida"
+                                                "el día $dia a las $horaElegida",
+                                            SIN_RETRASO
                                         )
+
+                                        // Y el recordatorio, que llega media hora
+                                        // antes. Llega null si la cita no admite
+                                        // aviso: entonces solo va la confirmación
+                                        if (segundosHastaElAviso != null) {
+                                            onProgramarRecordatorio(
+                                                "Tienes plan dentro de media hora",
+                                                "${plan.first.nombre} te espera en ${plan.second.nom} " +
+                                                    "a las $horaElegida",
+                                                segundosHastaElAviso
+                                            )
+                                        }
                                     }
                                     planPendiente = null
                                     personaElegida = null

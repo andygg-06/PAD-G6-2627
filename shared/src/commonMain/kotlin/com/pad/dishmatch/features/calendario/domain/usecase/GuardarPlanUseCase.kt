@@ -28,8 +28,19 @@ class GuardarPlanUseCase(
         if (personaNombre.isBlank() || restauranteNombre.isBlank()) {
             return Result.failure(IllegalArgumentException("Falta la persona o el local del plan"))
         }
-        if (dia !in 1..31 || mes !in 1..12) {
-            return Result.failure(IllegalArgumentException("Fecha no válida"))
+        // instanteDe valida la fecha entera, no solo los rangos: un 31 de
+        // febrero o una hora mal escrita devuelven null
+        val momentoDeLaCita = Fechas.instanteDe(anio, mes, dia, hora)
+            ?: return Result.failure(IllegalArgumentException("Fecha u hora no válidas"))
+
+        // Un plan en el pasado no tiene sentido: no se puede ir, y además nunca
+        // llegaría su recordatorio. Se rechaza aquí, en domain, porque es una
+        // regla del negocio y no de la pantalla: así vale igual para Android,
+        // escritorio y web
+        if (momentoDeLaCita <= Fechas.ahora()) {
+            return Result.failure(
+                IllegalArgumentException("No puedes quedar en una fecha que ya ha pasado")
+            )
         }
 
         // No puede haber dos planes con la misma persona el mismo día y hora

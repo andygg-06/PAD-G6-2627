@@ -6,6 +6,7 @@ import com.pad.dishmatch.features.conocer.domain.usecase.ObtenerCandidatosUseCas
 import com.pad.dishmatch.features.conocer.domain.usecase.ProponerQuedadaUseCase
 import com.pad.dishmatch.features.calendario.data.repository.CalendarioRepositoryImpl
 import com.pad.dishmatch.features.calendario.domain.repository.CalendarioRepository
+import com.pad.dishmatch.features.calendario.domain.usecase.CalcularAvisoDeCitaUseCase
 import com.pad.dishmatch.features.calendario.domain.usecase.CancelarCitaUseCase
 import com.pad.dishmatch.features.calendario.domain.usecase.GuardarPlanUseCase
 import com.pad.dishmatch.features.calendario.domain.usecase.ObtenerCitasUseCase
@@ -37,6 +38,7 @@ interface AppContainer {
     val obtenerCitasUseCase: ObtenerCitasUseCase
     val guardarPlanUseCase: GuardarPlanUseCase
     val cancelarCitaUseCase: CancelarCitaUseCase
+    val calcularAvisoDeCitaUseCase: CalcularAvisoDeCitaUseCase
 }
 
 /**
@@ -93,5 +95,10 @@ class DefaultAppContainer : AppContainer {
 
     override val cancelarCitaUseCase: CancelarCitaUseCase by lazy {
         CancelarCitaUseCase(repository = calendarioRepository)
+    }
+
+    // Tampoco necesita repositorio: solo hace cuentas con el reloj
+    override val calcularAvisoDeCitaUseCase: CalcularAvisoDeCitaUseCase by lazy {
+        CalcularAvisoDeCitaUseCase()
     }
 }

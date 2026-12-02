@@ -2,6 +2,7 @@ package com.pad.dishmatch.features.calendario.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.pad.dishmatch.features.calendario.domain.usecase.CalcularAvisoDeCitaUseCase
 import com.pad.dishmatch.features.calendario.domain.usecase.CancelarCitaUseCase
 import com.pad.dishmatch.features.calendario.domain.usecase.GuardarPlanUseCase
 import com.pad.dishmatch.features.calendario.domain.usecase.ObtenerCitasUseCase
@@ -21,7 +22,8 @@ import kotlinx.coroutines.launch
 class CalendarioViewModel(
     private val obtenerCitasUseCase: ObtenerCitasUseCase,
     private val guardarPlanUseCase: GuardarPlanUseCase,
-    private val cancelarCitaUseCase: CancelarCitaUseCase
+    private val cancelarCitaUseCase: CancelarCitaUseCase,
+    private val calcularAvisoDeCitaUseCase: CalcularAvisoDeCitaUseCase
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(CalendarioState())
@@ -49,9 +51,10 @@ class CalendarioViewModel(
     /**
      * Guarda el plan que el usuario acaba de confirmar.
      *
-     * @param onGuardado se ejecuta solo si de verdad se ha guardado. Así quien
-     *   llama puede programar el recordatorio y navegar sin arriesgarse a
-     *   hacerlo cuando el guardado ha fallado.
+     * @param onGuardado se ejecuta solo si de verdad se ha guardado, y recibe
+     *   cuántos segundos faltan para avisar de esa cita. Así quien llama puede
+     *   programar el recordatorio y navegar sin arriesgarse a hacerlo cuando el
+     *   guardado ha fallado. Si la cita no admite aviso llega null.
      */
     fun guardarPlan(
         personaNombre: String,
@@ -61,7 +64,7 @@ class CalendarioViewModel(
         mes: Int,
         anio: Int,
         hora: String,
-        onGuardado: () -> Unit = {}
+        onGuardado: (segundosHastaElAviso: Long?) -> Unit = {}
     ) {
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true, error = null) }
@@ -79,7 +82,13 @@ class CalendarioViewModel(
                     _state.update {
                         it.copy(isLoading = false, diaSeleccionado = dia, todasLasCitas = citas)
                     }
-                    onGuardado()
+                    // El aviso se calcula a partir de la fecha de la cita, no
+                    // con un retraso fijo: así es un recordatorio de verdad
+                    val segundos = calcularAvisoDeCitaUseCase(
+                        dia = dia, mes = mes, anio = anio, hora = hora
+                    ).getOrNull()
+
+                    onGuardado(segundos)
                 }
                 .onFailure { excepcion ->
                     _state.update { it.copy(isLoading = false, error = excepcion.message) }
