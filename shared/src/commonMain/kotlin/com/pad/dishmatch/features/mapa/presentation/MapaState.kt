@@ -1,6 +1,6 @@
 package com.pad.dishmatch.features.mapa.presentation
 
-import com.pad.dishmatch.features.mapa.domain.PuntoMapa
+import com.pad.dishmatch.features.mapa.domain.model.PuntoMapa
 
 data class MapaState(
     val puntos: List<PuntoMapa> = emptyList(),

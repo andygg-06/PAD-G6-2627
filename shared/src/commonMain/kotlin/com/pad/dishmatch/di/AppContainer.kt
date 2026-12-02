@@ -15,6 +15,9 @@ import com.pad.dishmatch.features.calendario.domain.usecase.CalcularAvisoDeCitaU
 import com.pad.dishmatch.features.calendario.domain.usecase.CancelarCitaUseCase
 import com.pad.dishmatch.features.calendario.domain.usecase.GuardarPlanUseCase
 import com.pad.dishmatch.features.calendario.domain.usecase.ObtenerCitasUseCase
+import com.pad.dishmatch.features.mapa.data.repository.MapaRepositoryImpl
+import com.pad.dishmatch.features.mapa.domain.repository.MapaRepository
+import com.pad.dishmatch.features.mapa.domain.usecase.FiltrarPuntosPorDistanciaUseCase
 import com.pad.dishmatch.features.restaurantes.data.repository.RestauranteRepositoryImpl
 import com.pad.dishmatch.features.restaurantes.domain.repository.RestauranteRepository
 import com.pad.dishmatch.features.restaurantes.domain.usecase.AgregarRestauranteUseCase
@@ -49,6 +52,9 @@ interface AppContainer {
     val obtenerAjustesUseCase: ObtenerAjustesUseCase
     val guardarAjustesUseCase: GuardarAjustesUseCase
     val restablecerAjustesUseCase: RestablecerAjustesUseCase
+
+    // mapa
+    val filtrarPuntosPorDistanciaUseCase: FiltrarPuntosPorDistanciaUseCase
 }
 
 /**
@@ -79,6 +85,10 @@ class DefaultAppContainer : AppContainer {
     // pantalla
     private val ajustesRepository: AjustesRepository by lazy {
         AjustesRepositoryImpl()
+    }
+
+    private val mapaRepository: MapaRepository by lazy {
+        MapaRepositoryImpl()
     }
 
     override val obtenerCandidatosUseCase: ObtenerCandidatosUseCase by lazy {
@@ -129,5 +139,9 @@ class DefaultAppContainer : AppContainer {
 
     override val restablecerAjustesUseCase: RestablecerAjustesUseCase by lazy {
         RestablecerAjustesUseCase(repository = ajustesRepository)
+    }
+
+    override val filtrarPuntosPorDistanciaUseCase: FiltrarPuntosPorDistanciaUseCase by lazy {
+        FiltrarPuntosPorDistanciaUseCase(repository = mapaRepository)
     }
 }

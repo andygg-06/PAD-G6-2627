@@ -1,6 +1,6 @@
 package com.pad.dishmatch.features.mapa.presentation
 
-import com.pad.dishmatch.features.mapa.domain.PuntoMapa
+import com.pad.dishmatch.features.mapa.domain.model.PuntoMapa
 
 sealed interface MapaAction {
     data class SeleccionarPunto(val punto: PuntoMapa) : MapaAction

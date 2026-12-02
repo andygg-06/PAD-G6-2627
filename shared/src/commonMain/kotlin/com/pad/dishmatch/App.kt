@@ -25,8 +25,8 @@ import com.pad.dishmatch.features.calendario.ui.CalendarioScreenRoot
 import com.pad.dishmatch.features.calendario.presentation.CalendarioViewModel
 import com.pad.dishmatch.features.conocer.presentation.ConocerViewModel
 import com.pad.dishmatch.features.conocer.ui.ConocerScreenRoot
-import com.pad.dishmatch.features.mapa.presentation.MapaScreenRoot
 import com.pad.dishmatch.features.mapa.presentation.MapaViewModel
+import com.pad.dishmatch.features.mapa.ui.MapaScreenRoot
 import com.pad.dishmatch.features.miperfil.data.PerfilRepositoryImpl
 import com.pad.dishmatch.features.restaurantes.ui.CrearRestauranteScreen
 import com.pad.dishmatch.features.restaurantes.presentation.RecomendacionPlatoViewModel
@@ -109,7 +109,11 @@ fun App(
                 )
             }
             val calendarioState by calendarioViewModel.state.collectAsStateWithLifecycle()
-            val mapaViewModel = remember { MapaViewModel() }
+            val mapaViewModel = remember {
+                MapaViewModel(
+                    filtrarPuntosPorDistanciaUseCase = appContainer.filtrarPuntosPorDistanciaUseCase
+                )
+            }
 
             // El ViewModel recibe casos de uso del contenedor: desde aquí ya no
             // se crea ningún repositorio a mano
