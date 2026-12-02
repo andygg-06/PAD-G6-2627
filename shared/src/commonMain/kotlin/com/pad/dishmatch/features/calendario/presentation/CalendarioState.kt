@@ -1,6 +1,7 @@
 package com.pad.dishmatch.features.calendario.presentation
 
 import com.pad.dishmatch.core.fecha.Fechas
+import com.pad.dishmatch.core.fecha.numeroDeMes
 import com.pad.dishmatch.features.calendario.domain.model.Cita
 
 /**
@@ -19,8 +20,8 @@ import com.pad.dishmatch.features.calendario.domain.model.Cita
  * mantener a la vez, y bastaba olvidarse de una para enseñar datos viejos.
  */
 data class CalendarioState(
-    val diaSeleccionado: Int = Fechas.hoy().dayOfMonth,
-    val mesVisualizado: Int = Fechas.hoy().monthNumber,
+    val diaSeleccionado: Int = Fechas.hoy().day,
+    val mesVisualizado: Int = Fechas.hoy().numeroDeMes,
     val anioVisualizado: Int = Fechas.hoy().year,
     val todasLasCitas: List<Cita> = emptyList(),
     val isLoading: Boolean = false,

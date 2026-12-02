@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pad.dishmatch.core.fecha.Fechas
+import com.pad.dishmatch.core.fecha.numeroDeMes
 import com.pad.dishmatch.features.calendario.presentation.CalendarioAction
 import com.pad.dishmatch.features.calendario.presentation.CalendarioState
 import com.pad.dishmatch.features.calendario.presentation.CalendarioViewModel
@@ -102,8 +103,8 @@ fun CalendarioScreen(
     // Fecha real del dispositivo. Antes eran tres números fijos, así que la
     // aplicación creía que siempre era el 29 de noviembre de 2026
     val hoy = remember { Fechas.hoy() }
-    val hoyDia = hoy.dayOfMonth
-    val hoyMes = hoy.monthNumber
+    val hoyDia = hoy.day
+    val hoyMes = hoy.numeroDeMes
     val hoyAnio = hoy.year
 
     Scaffold(

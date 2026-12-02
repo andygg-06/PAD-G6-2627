@@ -1,6 +1,7 @@
 package com.pad.dishmatch.features.calendario.data.repository
 
 import com.pad.dishmatch.core.fecha.Fechas
+import com.pad.dishmatch.core.fecha.numeroDeMes
 import com.pad.dishmatch.features.calendario.domain.model.Cita
 import com.pad.dishmatch.features.calendario.domain.repository.CalendarioRepository
 import kotlinx.datetime.DatePeriod
@@ -53,10 +54,10 @@ class CalendarioRepositoryImpl : CalendarioRepository {
             personaNombre = persona,
             restauranteNombre = restaurante,
             ubicacion = ubicacion,
-            fecha = "${fecha.dayOfMonth} de ${Fechas.nombreDelMes(fecha.monthNumber)}",
+            fecha = "${fecha.day} de ${Fechas.nombreDelMes(fecha.numeroDeMes)}",
             hora = hora,
-            diaMes = fecha.dayOfMonth,
-            mes = fecha.monthNumber,
+            diaMes = fecha.day,
+            mes = fecha.numeroDeMes,
             anio = fecha.year
         )
     }
