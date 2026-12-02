@@ -15,8 +15,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pad.dishmatch.di.AppContainer
 import com.pad.dishmatch.di.DefaultAppContainer
-import com.pad.dishmatch.features.ajustes.presentation.AjustesScreenRoot
 import com.pad.dishmatch.features.ajustes.presentation.AjustesViewModel
+import com.pad.dishmatch.features.ajustes.ui.AjustesScreenRoot
 import com.pad.dishmatch.features.autentificacion.data.AuthRepositoryImpl
 import com.pad.dishmatch.features.autentificacion.domain.ResultadoAuth
 import com.pad.dishmatch.features.autentificacion.presentation.LoginScreen
@@ -55,7 +55,13 @@ fun App(
     onProgramarRecordatorio: (titulo: String, mensaje: String, delaySegundos: Long) -> Unit = { _, _, _ -> },
     onPantallaAbierta: () -> Unit = {}
 ) {
-    val ajustesViewModel = remember { AjustesViewModel() }
+    val ajustesViewModel = remember {
+        AjustesViewModel(
+            obtenerAjustesUseCase = appContainer.obtenerAjustesUseCase,
+            guardarAjustesUseCase = appContainer.guardarAjustesUseCase,
+            restablecerAjustesUseCase = appContainer.restablecerAjustesUseCase
+        )
+    }
     val ajustesState by ajustesViewModel.state.collectAsStateWithLifecycle()
 
     TemaDishMatch(oscuro = ajustesState.ajustes.temaOscuro) {

@@ -1,5 +1,10 @@
 package com.pad.dishmatch.di
 
+import com.pad.dishmatch.features.ajustes.data.repository.AjustesRepositoryImpl
+import com.pad.dishmatch.features.ajustes.domain.repository.AjustesRepository
+import com.pad.dishmatch.features.ajustes.domain.usecase.GuardarAjustesUseCase
+import com.pad.dishmatch.features.ajustes.domain.usecase.ObtenerAjustesUseCase
+import com.pad.dishmatch.features.ajustes.domain.usecase.RestablecerAjustesUseCase
 import com.pad.dishmatch.features.conocer.data.repository.ConocerRepositoryImpl
 import com.pad.dishmatch.features.conocer.domain.repository.ConocerRepository
 import com.pad.dishmatch.features.conocer.domain.usecase.ObtenerCandidatosUseCase
@@ -39,6 +44,11 @@ interface AppContainer {
     val guardarPlanUseCase: GuardarPlanUseCase
     val cancelarCitaUseCase: CancelarCitaUseCase
     val calcularAvisoDeCitaUseCase: CalcularAvisoDeCitaUseCase
+
+    // ajustes
+    val obtenerAjustesUseCase: ObtenerAjustesUseCase
+    val guardarAjustesUseCase: GuardarAjustesUseCase
+    val restablecerAjustesUseCase: RestablecerAjustesUseCase
 }
 
 /**
@@ -62,6 +72,13 @@ class DefaultAppContainer : AppContainer {
 
     private val calendarioRepository: CalendarioRepository by lazy {
         CalendarioRepositoryImpl()
+    }
+
+    // Una sola instancia para toda la aplicación: las preferencias viven
+    // dentro del repositorio, así que con dos se perderían al cambiar de
+    // pantalla
+    private val ajustesRepository: AjustesRepository by lazy {
+        AjustesRepositoryImpl()
     }
 
     override val obtenerCandidatosUseCase: ObtenerCandidatosUseCase by lazy {
@@ -100,5 +117,17 @@ class DefaultAppContainer : AppContainer {
     // Tampoco necesita repositorio: solo hace cuentas con el reloj
     override val calcularAvisoDeCitaUseCase: CalcularAvisoDeCitaUseCase by lazy {
         CalcularAvisoDeCitaUseCase()
+    }
+
+    override val obtenerAjustesUseCase: ObtenerAjustesUseCase by lazy {
+        ObtenerAjustesUseCase(repository = ajustesRepository)
+    }
+
+    override val guardarAjustesUseCase: GuardarAjustesUseCase by lazy {
+        GuardarAjustesUseCase(repository = ajustesRepository)
+    }
+
+    override val restablecerAjustesUseCase: RestablecerAjustesUseCase by lazy {
+        RestablecerAjustesUseCase(repository = ajustesRepository)
     }
 }
