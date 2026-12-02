@@ -1,4 +1,4 @@
-package com.pad.dishmatch.features.autentificacion.presentation
+package com.pad.dishmatch.features.autentificacion.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -12,10 +12,23 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.pad.dishmatch.features.autentificacion.presentation.AuthAction
+import com.pad.dishmatch.features.autentificacion.presentation.AuthState
 
+/**
+ * Pantalla de registro.
+ *
+ * Las reglas de la cuenta —nombre, correo válido, longitud de la contraseña,
+ * correo repetido— se han ido a RegistrarUseCase y llegan por state.error.
+ *
+ * Aquí se queda solo que las dos contraseñas coincidan, porque el campo de
+ * repetir existe únicamente en esta pantalla: fuera de ella nadie sabe que hay
+ * dos, y no tiene sentido mandarlo al dominio.
+ */
 @Composable
 fun RegistroScreen(
-    onRegistrar: (nombre: String, email: String, password: String, consentimientoSalud: Boolean) -> String?,
+    state: AuthState,
+    onAction: (AuthAction) -> Unit,
     onVolverLogin: () -> Unit
 ) {
     var nombre by remember { mutableStateOf("") }
@@ -23,7 +36,7 @@ fun RegistroScreen(
     var password by remember { mutableStateOf("") }
     var repetir by remember { mutableStateOf("") }
     var consentimiento by remember { mutableStateOf(false) }   // sin marcar por defecto
-    var error by remember { mutableStateOf<String?>(null) }
+    var errorDelFormulario by remember { mutableStateOf<String?>(null) }
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
@@ -57,17 +70,30 @@ fun RegistroScreen(
             )
         }
 
-        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        (errorDelFormulario ?: state.error)?.let {
+            Text(it, color = MaterialTheme.colorScheme.error)
+        }
 
         Button(
             onClick = {
-                error = when {
-                    nombre.isBlank() -> "Escribe tu nombre"
-                    password != repetir -> "Las contraseñas no coinciden"
-                    else -> onRegistrar(nombre.trim(), email, password, consentimiento)
+                if (password != repetir) {
+                    errorDelFormulario = "Las contraseñas no coinciden"
+                } else {
+                    errorDelFormulario = null
+                    onAction(
+                        AuthAction.Registrar(
+                            nombre = nombre.trim(),
+                            email = email,
+                            password = password,
+                            consentimientoSalud = consentimiento
+                        )
+                    )
                 }
             },
+            enabled = !state.cargando,
             modifier = Modifier.fillMaxWidth().height(50.dp)
-        ) { Text("Crear cuenta") }
+        ) {
+            Text(if (state.cargando) "Creando…" else "Crear cuenta")
+        }
     }
 }

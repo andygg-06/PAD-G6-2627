@@ -1,4 +1,4 @@
-package com.pad.dishmatch.features.autentificacion.presentation
+package com.pad.dishmatch.features.autentificacion.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
@@ -12,18 +12,32 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.pad.dishmatch.features.autentificacion.presentation.AuthAction
+import com.pad.dishmatch.features.autentificacion.presentation.AuthState
 import dishmatch.shared.generated.resources.Res
 import dishmatch.shared.generated.resources.logo
 import org.jetbrains.compose.resources.painterResource
 
+/**
+ * Pantalla de inicio de sesión.
+ *
+ * El error ya no lo guarda ella: antes la lambda onLogin devolvía el mensaje
+ * de vuelta, lo que solo funcionaba porque entrar era una operación inmediata.
+ * Ahora entrar escribe en disco fuera del hilo principal, así que el resultado
+ * llega por el estado.
+ *
+ * Lo que sí se queda aquí es lo que el usuario está escribiendo. Mandar una
+ * acción por cada tecla no aporta nada: el correo y la contraseña solo le
+ * importan a nadie más cuando se pulsa Entrar.
+ */
 @Composable
 fun LoginScreen(
-    onLogin: (email: String, password: String) -> String?,   // devuelve mensaje de error o null
+    state: AuthState,
+    onAction: (AuthAction) -> Unit,
     onIrRegistro: () -> Unit
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    var error by remember { mutableStateOf<String?>(null) }
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
@@ -45,10 +59,15 @@ fun LoginScreen(
             singleLine = true, visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth())
 
-        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
 
-        Button(onClick = { error = onLogin(email, password) },
-            modifier = Modifier.fillMaxWidth().height(50.dp)) { Text("Entrar") }
+        Button(
+            onClick = { onAction(AuthAction.IniciarSesion(email, password)) },
+            enabled = !state.cargando,
+            modifier = Modifier.fillMaxWidth().height(50.dp)
+        ) {
+            Text(if (state.cargando) "Entrando…" else "Entrar")
+        }
 
         TextButton(onClick = onIrRegistro, modifier = Modifier.fillMaxWidth()) {
             Text("¿No tienes cuenta? Regístrate")

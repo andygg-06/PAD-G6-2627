@@ -5,6 +5,13 @@ import com.pad.dishmatch.features.ajustes.domain.repository.AjustesRepository
 import com.pad.dishmatch.features.ajustes.domain.usecase.GuardarAjustesUseCase
 import com.pad.dishmatch.features.ajustes.domain.usecase.ObtenerAjustesUseCase
 import com.pad.dishmatch.features.ajustes.domain.usecase.RestablecerAjustesUseCase
+import com.pad.dishmatch.features.autentificacion.data.repository.AuthRepositoryImpl
+import com.pad.dishmatch.features.autentificacion.domain.repository.AuthRepository
+import com.pad.dishmatch.features.autentificacion.domain.usecase.ActualizarPerfilUseCase
+import com.pad.dishmatch.features.autentificacion.domain.usecase.CerrarSesionUseCase
+import com.pad.dishmatch.features.autentificacion.domain.usecase.IniciarSesionUseCase
+import com.pad.dishmatch.features.autentificacion.domain.usecase.ObtenerCuentaActualUseCase
+import com.pad.dishmatch.features.autentificacion.domain.usecase.RegistrarUseCase
 import com.pad.dishmatch.features.conocer.data.repository.ConocerRepositoryImpl
 import com.pad.dishmatch.features.conocer.domain.repository.ConocerRepository
 import com.pad.dishmatch.features.conocer.domain.usecase.ObtenerCandidatosUseCase
@@ -55,6 +62,13 @@ interface AppContainer {
 
     // mapa
     val filtrarPuntosPorDistanciaUseCase: FiltrarPuntosPorDistanciaUseCase
+
+    // autentificación
+    val iniciarSesionUseCase: IniciarSesionUseCase
+    val registrarUseCase: RegistrarUseCase
+    val cerrarSesionUseCase: CerrarSesionUseCase
+    val obtenerCuentaActualUseCase: ObtenerCuentaActualUseCase
+    val actualizarPerfilUseCase: ActualizarPerfilUseCase
 }
 
 /**
@@ -89,6 +103,10 @@ class DefaultAppContainer : AppContainer {
 
     private val mapaRepository: MapaRepository by lazy {
         MapaRepositoryImpl()
+    }
+
+    private val authRepository: AuthRepository by lazy {
+        AuthRepositoryImpl()
     }
 
     override val obtenerCandidatosUseCase: ObtenerCandidatosUseCase by lazy {
@@ -143,5 +161,25 @@ class DefaultAppContainer : AppContainer {
 
     override val filtrarPuntosPorDistanciaUseCase: FiltrarPuntosPorDistanciaUseCase by lazy {
         FiltrarPuntosPorDistanciaUseCase(repository = mapaRepository)
+    }
+
+    override val iniciarSesionUseCase: IniciarSesionUseCase by lazy {
+        IniciarSesionUseCase(repository = authRepository)
+    }
+
+    override val registrarUseCase: RegistrarUseCase by lazy {
+        RegistrarUseCase(repository = authRepository)
+    }
+
+    override val cerrarSesionUseCase: CerrarSesionUseCase by lazy {
+        CerrarSesionUseCase(repository = authRepository)
+    }
+
+    override val obtenerCuentaActualUseCase: ObtenerCuentaActualUseCase by lazy {
+        ObtenerCuentaActualUseCase(repository = authRepository)
+    }
+
+    override val actualizarPerfilUseCase: ActualizarPerfilUseCase by lazy {
+        ActualizarPerfilUseCase(repository = authRepository)
     }
 }

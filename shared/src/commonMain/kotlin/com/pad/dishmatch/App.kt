@@ -1,7 +1,9 @@
 package com.pad.dishmatch
 
 import PerfilScreen
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -10,6 +12,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -17,17 +20,16 @@ import com.pad.dishmatch.di.AppContainer
 import com.pad.dishmatch.di.DefaultAppContainer
 import com.pad.dishmatch.features.ajustes.presentation.AjustesViewModel
 import com.pad.dishmatch.features.ajustes.ui.AjustesScreenRoot
-import com.pad.dishmatch.features.autentificacion.data.AuthRepositoryImpl
-import com.pad.dishmatch.features.autentificacion.domain.ResultadoAuth
-import com.pad.dishmatch.features.autentificacion.presentation.LoginScreen
-import com.pad.dishmatch.features.autentificacion.presentation.RegistroScreen
+import com.pad.dishmatch.features.autentificacion.presentation.AuthAction
+import com.pad.dishmatch.features.autentificacion.presentation.AuthViewModel
+import com.pad.dishmatch.features.autentificacion.ui.LoginScreen
+import com.pad.dishmatch.features.autentificacion.ui.RegistroScreen
 import com.pad.dishmatch.features.calendario.ui.CalendarioScreenRoot
 import com.pad.dishmatch.features.calendario.presentation.CalendarioViewModel
 import com.pad.dishmatch.features.conocer.presentation.ConocerViewModel
 import com.pad.dishmatch.features.conocer.ui.ConocerScreenRoot
 import com.pad.dishmatch.features.mapa.presentation.MapaViewModel
 import com.pad.dishmatch.features.mapa.ui.MapaScreenRoot
-import com.pad.dishmatch.features.miperfil.data.PerfilRepositoryImpl
 import com.pad.dishmatch.features.restaurantes.ui.CrearRestauranteScreen
 import com.pad.dishmatch.features.restaurantes.presentation.RecomendacionPlatoViewModel
 import com.pad.dishmatch.features.restaurantes.presentation.RestaurantesViewModel
@@ -67,12 +69,23 @@ fun App(
     TemaDishMatch(oscuro = ajustesState.ajustes.temaOscuro) {
         Surface(modifier = Modifier.fillMaxSize()) {
 
-            val auth = remember { AuthRepositoryImpl() }
-            var cuenta by remember { mutableStateOf(auth.cuentaActual()) }
+            // La autenticación pasa por su ViewModel: App ya no construye
+            // ningún repositorio ni llama a la capa de datos
+            val authViewModel = remember {
+                AuthViewModel(
+                    iniciarSesionUseCase = appContainer.iniciarSesionUseCase,
+                    registrarUseCase = appContainer.registrarUseCase,
+                    cerrarSesionUseCase = appContainer.cerrarSesionUseCase,
+                    obtenerCuentaActualUseCase = appContainer.obtenerCuentaActualUseCase,
+                    actualizarPerfilUseCase = appContainer.actualizarPerfilUseCase
+                )
+            }
+            val authState by authViewModel.state.collectAsStateWithLifecycle()
+            val cuenta = authState.cuenta
 
             // Pila de navegacion (Backstack LIFO)
             val pilaNavegacion = remember {
-                mutableStateListOf(if (cuenta == null) "login" else (toScreen ?: "principal"))
+                mutableStateListOf("login")
             }
             val pantallaActual = pilaNavegacion.lastOrNull() ?: "principal"
 
@@ -91,14 +104,24 @@ fun App(
                 pilaNavegacion.add(pantalla)
             }
 
-            LaunchedEffect(toScreen) {
+            // Entrar y registrarse ya no son inmediatos, así que la navegación
+            // reacciona a que aparezca una cuenta en vez de hacerse dentro de
+            // la lambda de la pantalla
+            LaunchedEffect(cuenta) {
+                if (cuenta != null && (pantallaActual == "login" || pantallaActual == "registro")) {
+                    // Quien acaba de registrarse va a rellenar su perfil
+                    reiniciarA(if (pantallaActual == "registro") "perfil" else "principal")
+                }
+            }
+
+            LaunchedEffect(toScreen, cuenta) {
                 if (cuenta != null) toScreen?.let {
                     navegarA(it)
                     onPantallaAbierta()
                 }
             }
 
-            var perfil by remember { mutableStateOf(cuenta?.perfil ?: Perfil()) }
+            val perfil = cuenta?.perfil ?: Perfil()
 
             val calendarioViewModel = remember {
                 CalendarioViewModel(
@@ -137,40 +160,44 @@ fun App(
                 )
             }
 
-            val perfilRepo = remember { PerfilRepositoryImpl(auth) }
             var personaElegida by remember { mutableStateOf<Perfil?>(null) }
             var restauranteElegido by remember { mutableStateOf<Restaurante?>(null) }
             var planPendiente by remember { mutableStateOf<Pair<Perfil, Restaurante>?>(null) }
 
+            // Saber si hay una sesión abierta es ahora una operación suspend.
+            // Hasta que se sepa no se dibuja nada: si no, a quien ya había
+            // entrado se le enseñaría el login durante un instante
+            // Hay un instante entre que aparece la cuenta y que el
+            // LaunchedEffect de arriba mueve la pila: sin esta segunda
+            // condición, en ese frame se dibuja el login y se ve un parpadeo
+            // antes de entrar
+            val sesionAbiertaPeroTodaviaEnLogin = cuenta != null &&
+                (pantallaActual == "login" || pantallaActual == "registro")
+
+            if (authState.comprobandoSesion || sesionAbiertaPeroTodaviaEnLogin) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+                return@Surface
+            }
+
             when (pantallaActual) {
                 "login" -> LoginScreen(
-                    onLogin = { email, pass ->
-                        when (val r = auth.iniciarSesion(email, pass)) {
-                            is ResultadoAuth.Exito -> {
-                                cuenta = r.cuenta
-                                perfil = r.cuenta.perfil
-                                reiniciarA("principal")
-                                null
-                            }
-                            is ResultadoAuth.Fallo -> r.mensaje
-                        }
-                    },
-                    onIrRegistro = { navegarA("registro") }
+                    state = authState,
+                    onAction = authViewModel::onAction,
+                    onIrRegistro = {
+                        authViewModel.onAction(AuthAction.LimpiarError)
+                        navegarA("registro")
+                    }
                 )
 
                 "registro" -> RegistroScreen(
-                    onRegistrar = { nombre, email, pass, consentimientoSalud ->
-                        when (val r = auth.registrar(email, pass, Perfil(nombre = nombre), consentimientoSalud)) {
-                            is ResultadoAuth.Exito -> {
-                                cuenta = r.cuenta
-                                perfil = r.cuenta.perfil
-                                reiniciarA("perfil")
-                                null
-                            }
-                            is ResultadoAuth.Fallo -> r.mensaje
-                        }
-                    },
-                    onVolverLogin = { volverAtras() }
+                    state = authState,
+                    onAction = authViewModel::onAction,
+                    onVolverLogin = {
+                        authViewModel.onAction(AuthAction.LimpiarError)
+                        volverAtras()
+                    }
                 )
 
                 "principal" -> PaginaPrincipal(
@@ -253,12 +280,10 @@ fun App(
 
                 "perfil" -> PerfilScreen(
                     perfil = perfil,
-                    onGuardar = { perfil = it; perfilRepo.guardarPerfil(it) },
+                    onGuardar = { authViewModel.onAction(AuthAction.GuardarPerfil(it)) },
                     onVolverClick = { volverAtras() },
                     onCerrarSesion = {
-                        auth.cerrarSesion()
-                        cuenta = null
-                        perfil = Perfil()
+                        authViewModel.onAction(AuthAction.CerrarSesion)
                         personaElegida = null
                         restauranteElegido = null
                         planPendiente = null
