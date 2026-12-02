@@ -106,10 +106,6 @@ fun CalendarioScreen(
     val hoyMes = hoy.monthNumber
     val hoyAnio = hoy.year
 
-    // Mes y año del dispositivo
-    var mesVisualizado by remember { mutableStateOf(hoyMes) }
-    var anioVisualizado by remember { mutableStateOf(hoyAnio) }
-
     Scaffold(
         topBar = {
             Column(
@@ -184,13 +180,13 @@ fun CalendarioScreen(
                             // elegir un día pasado; esto cubre el caso que se
                             // escapaba: hoy mismo, a una hora que ya ha pasado
                             val momentoElegido = Fechas.instanteDe(
-                                anioVisualizado, mesVisualizado, state.diaSeleccionado, hora
+                                state.anioVisualizado, state.mesVisualizado, state.diaSeleccionado, hora
                             )
                             val citaEnElPasado =
                                 momentoElegido == null || momentoElegido <= Fechas.ahora()
 
                             Button(
-                                onClick = { onGuardarPlan(state.diaSeleccionado, mesVisualizado, anioVisualizado, hora) },
+                                onClick = { onGuardarPlan(state.diaSeleccionado, state.mesVisualizado, state.anioVisualizado, hora) },
                                 enabled = !citaEnElPasado,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
@@ -232,31 +228,17 @@ fun CalendarioScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            IconButton(onClick = {
-                                if (mesVisualizado == 1) {
-                                    mesVisualizado = 12
-                                    anioVisualizado -= 1
-                                } else {
-                                    mesVisualizado -= 1
-                                }
-                            }) {
+                            IconButton(onClick = { onAction(CalendarioAction.MesAnterior) }) {
                                 Text("◀", fontSize = 16.sp, color = MaterialTheme.colorScheme.primary)
                             }
 
                             Text(
-                                text = "${Fechas.nombreDelMes(mesVisualizado).uppercase()} $anioVisualizado",
+                                text = "${Fechas.nombreDelMes(state.mesVisualizado).uppercase()} ${state.anioVisualizado}",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 16.sp
                             )
 
-                            IconButton(onClick = {
-                                if (mesVisualizado == 12) {
-                                    mesVisualizado = 1
-                                    anioVisualizado += 1
-                                } else {
-                                    mesVisualizado += 1
-                                }
-                            }) {
+                            IconButton(onClick = { onAction(CalendarioAction.MesSiguiente) }) {
                                 Text("▶", fontSize = 16.sp, color = MaterialTheme.colorScheme.primary)
                             }
                         }
@@ -281,13 +263,13 @@ fun CalendarioScreen(
                         Spacer(modifier = Modifier.height(8.dp))
 
                         // Cuadrícula
-                        val totalDias = diasEnMes(mesVisualizado, anioVisualizado)
-                        val offsetInicio = diaSemanaPrimerDia(mesVisualizado, anioVisualizado)
+                        val totalDias = diasEnMes(state.mesVisualizado, state.anioVisualizado)
+                        val offsetInicio = diaSemanaPrimerDia(state.mesVisualizado, state.anioVisualizado)
                         val totalCeldas = offsetInicio + totalDias
                         val numSemanas = (totalCeldas + 6) / 7
                         // Solo los días del mes que se está mirando, no los de cualquier mes
                         val diasConCita = state.todasLasCitas
-                            .filter { it.mes == mesVisualizado && it.anio == anioVisualizado }
+                            .filter { it.mes == state.mesVisualizado && it.anio == state.anioVisualizado }
                             .map { it.diaMes }
                             .toSet()
 
@@ -303,10 +285,10 @@ fun CalendarioScreen(
                                     val dia = celdaIndex - offsetInicio + 1
 
                                     if (dia in 1..totalDias) {
-                                        val esHoy = (dia == hoyDia && mesVisualizado == hoyMes && anioVisualizado == hoyAnio)
-                                        val esPasado = (anioVisualizado < hoyAnio) ||
-                                            (anioVisualizado == hoyAnio && mesVisualizado < hoyMes) ||
-                                            (anioVisualizado == hoyAnio && mesVisualizado == hoyMes && dia < hoyDia)
+                                        val esHoy = (dia == hoyDia && state.mesVisualizado == hoyMes && state.anioVisualizado == hoyAnio)
+                                        val esPasado = (state.anioVisualizado < hoyAnio) ||
+                                            (state.anioVisualizado == hoyAnio && state.mesVisualizado < hoyMes) ||
+                                            (state.anioVisualizado == hoyAnio && state.mesVisualizado == hoyMes && dia < hoyDia)
 
                                         val tieneCita = diasConCita.contains(dia)
                                         val esSeleccionado = (dia == state.diaSeleccionado)

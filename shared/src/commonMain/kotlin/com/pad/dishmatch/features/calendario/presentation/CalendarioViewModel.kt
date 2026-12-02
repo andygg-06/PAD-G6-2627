@@ -110,6 +110,27 @@ class CalendarioViewModel(
                         _state.update { it.copy(error = excepcion.message) }
                     }
             }
+
+            is CalendarioAction.MesAnterior -> cambiarMes(-1)
+
+            is CalendarioAction.MesSiguiente -> cambiarMes(+1)
+        }
+    }
+
+    /**
+     * Mueve el mes que se está mirando.
+     *
+     * Se cuenta en meses totales en vez de tratar aparte el salto de diciembre
+     * a enero y el de enero a diciembre, que es donde estaban los dos `if` que
+     * tenía la pantalla.
+     */
+    private fun cambiarMes(desplazamiento: Int) {
+        _state.update { estado ->
+            val total = estado.anioVisualizado * 12 + (estado.mesVisualizado - 1) + desplazamiento
+            estado.copy(
+                anioVisualizado = total / 12,
+                mesVisualizado = total % 12 + 1
+            )
         }
     }
 }
