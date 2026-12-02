@@ -1,175 +1,236 @@
-
 <!-- ITALIANO -->
 <resources>
 
-    <!-- ===================== COMMON ===================== -->
+    <!-- ===================== COMÚN (varias pantallas) ===================== -->
     <string name="app_name">DishMatch</string>
-    <string name="common_volver">← Back</string>
-    <string name="common_guardar">Save</string>
-    <string name="common_cancelar">Cancel</string>
+    <string name="common_volver">← Indietro</string>
+    <string name="common_guardar">Salva</string>
+    <string name="common_cancelar">Annulla</string>
 
     <!-- ===================== App.kt ===================== -->
-    <string name="notif_plan_titulo">You have plans</string>
-    <string name="notif_plan_mensaje">You are meeting %1$s at %2$s on day %3$s at %4$s</string>
-    <string name="app_plan_pendiente">Your plan with %1$s at %2$s</string>
+    <string name="notif_plan_titulo">Hai un appuntamento</string>
+    <string name="notif_plan_mensaje">Hai appuntamento con %1$s da %2$s il giorno %3$s alle %4$s</string>
+    <string name="app_plan_pendiente">Il tuo appuntamento con %1$s da %2$s</string>
 
     <!-- ===================== LoginScreen.kt ===================== -->
     <string name="auth_correo">Email</string>
     <string name="auth_password">Password</string>
-    <string name="login_titulo">Log in</string>
-    <string name="login_entrar">Sign in</string>
-    <string name="login_ir_registro">Do not have an account? Sign up</string>
+    <string name="login_titulo">Accedi</string>
+    <string name="login_entrar">Entra</string>
+    <string name="login_ir_registro">Non hai un account? Registrati</string>
 
     <!-- ===================== RegistroScreen.kt ===================== -->
-    <string name="registro_titulo">Create account</string>
-    <string name="registro_nombre">Name</string>
+    <string name="registro_titulo">Crea un account</string>
+    <string name="registro_nombre">Nome</string>
     <string name="registro_password">Password (min. 8)</string>
-    <string name="registro_repetir">Repeat password</string>
-    <string name="registro_consentimiento">I expressly agree that DishMatch stores my diet and allergy data to recommend compatible restaurants and people. This is optional and I can withdraw it at any time.</string>
-    <string name="registro_boton">Create account</string>
+    <string name="registro_repetir">Ripeti la password</string>
+    <string name="registro_consentimiento">
+        Acconsento espressamente a che DishMatch conservi i miei dati su dieta e allergie per
+        consigliarmi ristoranti e persone compatibili. È facoltativo e posso ritirarlo quando voglio.
+    </string>
+    <string name="registro_boton">Crea account</string>
 
-    <!-- ===================== Auth errors ===================== -->
-    <string name="auth_error_correo_invalido">Invalid email</string>
-    <string name="auth_error_password_corta">The password must be at least 8 characters long</string>
-    <string name="auth_error_cuenta_existente">An account with that email already exists</string>
-    <string name="auth_error_credenciales">Incorrect email or password</string>
-    <string name="auth_error_nombre_vacio">Enter your name</string>
-    <string name="auth_error_passwords_distintas">Passwords do not match</string>
+    <!-- ===================== Errores de autenticación (Cuenta.kt / AuthRepositoryImpl.kt) ===================== -->
+    <string name="auth_error_correo_invalido">Email non valida</string>
+    <string name="auth_error_password_corta">La password deve avere almeno 8 caratteri</string>
+    <string name="auth_error_cuenta_existente">Esiste già un account con questa email</string>
+    <string name="auth_error_credenciales">Email o password non corretti</string>
+    <string name="auth_error_nombre_vacio">Scrivi il tuo nome</string>
+    <string name="auth_error_passwords_distintas">Le password non coincidono</string>
 
     <!-- ===================== PaginaPrincipal.kt ===================== -->
-    <string name="home_mi_perfil">My profile</string>
-    <string name="home_titulo">Who are you eating with today?</string>
-    <string name="home_conocer_titulo">Meet someone</string>
-    <string name="home_conocer_desc">People with your tastes, near you</string>
-    <string name="home_restaurante_titulo">Choose a restaurant</string>
-    <string name="home_restaurante_desc">Places that match your preferences</string>
-    <string name="home_accesos_rapidos">QUICK ACCESS</string>
-    <string name="home_calendario">Calendar</string>
-    <string name="home_mapa">Map</string>
-    <string name="home_ajustes">Settings</string>
+    <string name="home_mi_perfil">Il mio profilo</string>
+    <string name="home_titulo">Con chi mangi oggi?</string>
+    <string name="home_conocer_titulo">Conosci qualcuno</string>
+    <string name="home_conocer_desc">Persone con i tuoi stessi gusti, vicino a te</string>
+    <string name="home_restaurante_titulo">Scegli il ristorante</string>
+    <string name="home_restaurante_desc">Locali in linea con le tue preferenze</string>
+    <string name="home_accesos_rapidos">ACCESSI RAPIDI</string>
+    <string name="home_calendario">Calendario</string>
+    <string name="home_mapa">Mappa</string>
+    <string name="home_ajustes">Impostazioni</string>
 
     <!-- ===================== AjustesScreen.kt ===================== -->
-    <string name="ajustes_titulo">Settings and configuration</string>
-    <string name="ajustes_seccion_apariencia">APPEARANCE AND PERSONALIZATION</string>
-    <string name="ajustes_modo_oscuro">Dark mode</string>
-    <string name="ajustes_modo_oscuro_desc">Customizable interface (Design charter)</string>
-    <string name="ajustes_idioma">Language (Mr. Worldwide)</string>
-    <string name="ajustes_idioma_desc">App language</string>
-    <string name="ajustes_seccion_notificaciones">NOTIFICATIONS</string>
-    <string name="ajustes_notif_matches">Match notifications</string>
-    <string name="ajustes_notif_matches_desc">Notify me when someone matches with me</string>
-    <string name="ajustes_recordatorios">Date reminders</string>
-    <string name="ajustes_recordatorios_desc">Alerts before mealtime</string>
-    <string name="ajustes_restablecer">Reset to default values</string>
+    <string name="ajustes_titulo">Impostazioni e configurazione</string>
+    <string name="ajustes_seccion_apariencia">ASPETTO E PERSONALIZZAZIONE</string>
+    <string name="ajustes_modo_oscuro">Modalità scura</string>
+    <string name="ajustes_modo_oscuro_desc">Interfaccia personalizzabile (Carta di design)</string>
+    <string name="ajustes_idioma">Lingua (Mr. Worldwide)</string>
+    <string name="ajustes_idioma_desc">Lingua dell\'applicazione</string>
+    <string name="ajustes_seccion_notificaciones">NOTIFICHE</string>
+    <string name="ajustes_notif_matches">Notifiche dei match</string>
+    <string name="ajustes_notif_matches_desc">Avvisa quando qualcuno fa match con te</string>
+    <string name="ajustes_recordatorios">Promemoria degli appuntamenti</string>
+    <string name="ajustes_recordatorios_desc">Avvisi prima dell\'ora del pasto</string>
+    <string name="ajustes_restablecer">Ripristina i valori predefiniti</string>
 
     <!-- ===================== MapaScreen.kt ===================== -->
-    <string name="mapa_titulo">Map of restaurants and dates</string>
-    <string name="mapa_subtitulo">Central Madrid • Radius: %1$s m</string>
-    <string name="mapa_tipo_restaurante">Restaurant</string>
-    <string name="mapa_tipo_cita">Date</string>
-    <string name="mapa_distancia">🚶 Distance: %1$s m (approx. %2$s min on foot)</string>
-    <string name="mapa_lugares">PLACES FOUND (%1$s)</string>
+    <string name="mapa_titulo">Mappa di ristoranti e appuntamenti</string>
+    <string name="mapa_subtitulo">Madrid Centro • Raggio: %1$s m</string>
+    <string name="mapa_tipo_restaurante">Ristorante</string>
+    <string name="mapa_tipo_cita">Appuntamento</string>
+    <string name="mapa_distancia">🚶 Distanza: %1$s m (circa %2$s min a piedi)</string>
+    <string name="mapa_lugares">LUOGHI TROVATI (%1$s)</string>
 
     <!-- ===================== CalendarioScreen.kt ===================== -->
-    <string name="calendario_titulo">Your dates calendar</string>
-    <string name="calendario_elige_dia">PICK THE DAY</string>
-    <string name="calendario_elige_dia_desc">Tap a day on the calendar and choose the time.</string>
-    <string name="calendario_comida">Lunch · 14:00</string>
-    <string name="calendario_cena">Dinner · 21:00</string>
-    <string name="calendario_guardar_dia">Save day %1$s at %2$s</string>
-    <string name="calendario_mes">NOVEMBER 2026</string>
+    <string name="calendario_titulo">Il tuo calendario di appuntamenti</string>
+    <string name="calendario_elige_dia">SCEGLI IL GIORNO E L\'ORA</string>
+    <string name="calendario_elige_dia_desc">Tocca un giorno nel calendario e scegli l\'ora.</string>
+    <string name="calendario_comida">Pranzo · 14:00</string>
+    <string name="calendario_cena">Cena · 21:00</string>
+    <string name="calendario_guardar_dia">Salva il giorno %1$s alle %2$s</string>
+    <string name="calendario_mes">%1$s %2$s</string>
     <string-array name="calendario_dias_semana">
+        <item>L</item>
         <item>M</item>
-        <item>T</item>
-        <item>W</item>
-        <item>T</item>
-        <item>F</item>
+        <item>M</item>
+        <item>G</item>
+        <item>V</item>
         <item>S</item>
-        <item>S</item>
+        <item>D</item>
     </string-array>
-    <string name="calendario_destacadas">FEATURED DATES (DAY %1$s)</string>
-    <string name="calendario_sin_citas">You have no dates scheduled for day %1$s.\nSelect day 14, 21 or 28 to see your meetups!</string>
-    <string name="calendario_cita_con">DATE WITH: %1$s</string>
-    <string name="calendario_estado_confirmada">Confirmed</string>
-    <string name="calendario_donde">📍 WHERE: %1$s</string>
-    <string name="calendario_cuando">🕒 WHEN: %1$s, at %2$s</string>
-    <string name="calendario_fecha">November %1$s</string>
-    <string name="calendario_cancelar_cita">Cancel date</string>
-    <string name="calendario_todas">ALL YOUR UPCOMING DATES</string>
-    <string name="calendario_cita_con_simple">Date with %1$s</string>
-    <string name="calendario_dia_flecha">Day %1$s →</string>
+    <string name="calendario_destacadas">APPUNTAMENTI IN EVIDENZA (GIORNO %1$s)</string>
+    <string name="calendario_sin_citas">Non hai appuntamenti per il giorno %1$s.\nSeleziona un giorno nel calendario per vedere o fissare i tuoi incontri!</string>
+    <string name="calendario_cita_con">APPUNTAMENTO CON: %1$s</string>
+    <string name="calendario_estado_confirmada">Confermato</string>
+    <string name="calendario_donde">📍 DOVE: %1$s</string>
+    <string name="calendario_cuando">🕒 QUANDO: %1$s, alle %2$s</string>
+    <string name="calendario_fecha">%1$s %2$s</string>
+    <string name="calendario_cancelar_cita">Annulla appuntamento</string>
+    <string name="calendario_todas">TUTTI I TUOI PROSSIMI APPUNTAMENTI</string>
+    <string name="calendario_cita_con_simple">Appuntamento con %1$s</string>
+    <string name="calendario_dia_flecha">Giorno %1$s →</string>
 
     <!-- ===================== ConocerScreen.kt ===================== -->
-    <string name="conocer_cita_en">Date at %1$s: people who fit</string>
-    <string name="conocer_usar_perfil">Use my profile preferences</string>
-    <string name="conocer_filtrar_dieta">Filter by diet:</string>
-    <string name="conocer_filtrar_personalidad">Filter by personality:</string>
-    <string name="conocer_todos_vistos">You have seen everyone, do not overdo the flirting</string>
-    <string name="conocer_volver_a_ver">See again</string>
-    <string name="conocer_nombre_edad">%1$s, %2$s years old</string>
-    <string name="conocer_dieta">Diet: %1$s</string>
-    <string name="conocer_personalidad">Personality: %1$s</string>
-    <string name="conocer_coincidencias">You share %1$s diet preferences</string>
-    <string name="conocer_pasar">Skip</string>
-    <string name="conocer_aceptar_cita">Accept date at %1$s?</string>
-    <string name="conocer_quedar">🍽️ Meet up!</string>
+    <string name="conocer_cita_en">Appuntamento da %1$s: persone compatibili</string>
+    <string name="conocer_usar_perfil">Usa i gusti del mio profilo</string>
+    <string name="conocer_filtrar_dieta">Filtra per dieta:</string>
+    <string name="conocer_filtrar_personalidad">Filtra per personalità:</string>
+    <string name="conocer_todos_vistos">Li hai visti tutti, non esagerare</string>
+    <string name="conocer_volver_a_ver">Rivedi</string>
+    <string name="conocer_nombre_edad">%1$s, %2$s anni</string>
+    <string name="conocer_dieta">Dieta: %1$s</string>
+    <string name="conocer_personalidad">Personalità: %1$s</string>
+    <string name="conocer_coincidencias">Avete %1$s gusti alimentari in comune</string>
+    <string name="conocer_pasar">Passa</string>
+    <string name="conocer_aceptar_cita">Accettare l\'appuntamento da %1$s?</string>
+    <string name="conocer_quedar">🍽️Usciamo!</string>
 
     <!-- ===================== RestaurantesScreen.kt ===================== -->
-    <string name="restaurante_quedada_con">Meetup with %1$s: recommended restaurants</string>
-    <string name="restaurante_solo_aptos">Only those that match my profile</string>
-    <string name="restaurante_buscar">Search</string>
-    <string name="restaurante_luego_persona">Then, choose who to meet</string>
-    <string name="restaurante_elegir_local">Choose this place</string>
+    <string name="restaurante_quedada_con">Incontro con %1$s: ristoranti consigliati</string>
+    <string name="restaurante_solo_aptos">Solo quelli adatti al mio profilo</string>
+    <string name="restaurante_buscar">Cerca</string>
+    <string name="restaurante_luego_persona">Dopo, scegli con chi uscire</string>
+    <string name="restaurante_elegir_local">Scegli questo locale</string>
 
     <!-- ===================== RecomendacionPlatoScreen.kt ===================== -->
-    <string name="reco_titulo">Your recommended dish</string>
-    <string name="reco_restaurante">📍 Restaurant: %1$s (%2$s)</string>
-    <string name="reco_acompanante">👤 Companion: %1$s</string>
-    <string name="reco_plato_sugerido">⭐ Dish suggested for you:</string>
-    <string name="reco_apto">Suitable for your preferences: %1$s</string>
-    <string name="reco_destacado">Featured dish from the restaurant menu.</string>
-    <string name="reco_otros">Other dishes on the menu:</string>
-    <string name="reco_confirmar">Confirm plan</string>
+    <string name="reco_titulo">Il tuo piatto consigliato</string>
+    <string name="reco_restaurante">📍 Ristorante: %1$s (%2$s)</string>
+    <string name="reco_acompanante">👤 In compagnia di: %1$s</string>
+    <string name="reco_plato_sugerido">⭐ Piatto suggerito per te:</string>
+    <string name="reco_apto">Adatto alle tue preferenze: %1$s</string>
+    <string name="reco_destacado">Piatto in evidenza nel menù del ristorante.</string>
+    <string name="reco_otros">Altri piatti disponibili nel menù:</string>
+    <string name="reco_confirmar">Conferma l\'appuntamento</string>
 
     <!-- ===================== PerfilScreen.kt ===================== -->
-    <string name="perfil_titulo">Your profile</string>
-    <string name="perfil_subtitulo">This is what we use to recommend places and people to you.</string>
-    <string name="perfil_seccion_basicos">BASIC INFO</string>
-    <string name="perfil_nombre">Name</string>
-    <string name="perfil_biografia">Bio</string>
-    <string name="perfil_biografia_hint">What do you like to eat? What are you like at the table?</string>
-    <string name="perfil_seccion_dieta">DIET AND ALLERGIES</string>
-    <string name="perfil_seccion_eres">WHAT YOU ARE LIKE</string>
-    <string name="perfil_seccion_buscas">WHO YOU ARE LOOKING FOR</string>
-    <string name="perfil_seccion_restaurantes">RESTAURANTS YOU LIKE</string>
-    <string name="perfil_cerrar_sesion">Log out</string>
+    <string name="perfil_titulo">Il tuo profilo</string>
+    <string name="perfil_subtitulo">È quello che usiamo per consigliarti locali e persone.</string>
+    <string name="perfil_seccion_basicos">DATI DI BASE</string>
+    <string name="perfil_nombre">Nome</string>
+    <string name="perfil_biografia">Biografia</string>
+    <string name="perfil_biografia_hint">Cosa ti piace mangiare? Come sei a tavola?</string>
+    <string name="perfil_seccion_dieta">DIETA E ALLERGIE</string>
+    <string name="perfil_seccion_eres">COME SEI</string>
+    <string name="perfil_seccion_buscas">CHI CERCHI</string>
+    <string name="perfil_seccion_restaurantes">RISTORANTI CHE TI PIACCIONO</string>
+    <string name="perfil_cerrar_sesion">Esci</string>
 
     <!-- ===================== model/Preferencias.kt (enums) ===================== -->
     <!-- AdjPersonas -->
-    <string name="adj_persona_fiestero">Likes partying</string>
-    <string name="adj_persona_alto">Tall</string>
-    <string name="adj_persona_bajo">Short</string>
-    <string name="adj_persona_romantico">Romantic</string>
-    <string name="adj_persona_deportista">Sporty</string>
+    <string name="adj_persona_fiestero">Ama le feste</string>
+    <string name="adj_persona_alto">Alto</string>
+    <string name="adj_persona_bajo">Basso</string>
+    <string name="adj_persona_romantico">Romantico</string>
+    <string name="adj_persona_deportista">Sportivo</string>
     <!-- AdjRestaurante -->
-    <string name="adj_restaurante_elegante">Elegant</string>
-    <string name="adj_restaurante_urbano">Urban</string>
-    <string name="adj_restaurante_tradicional">Traditional</string>
-    <string name="adj_restaurante_restaurante">Restaurant</string>
+    <string name="adj_restaurante_elegante">Elegante</string>
+    <string name="adj_restaurante_urbano">Urbano</string>
+    <string name="adj_restaurante_tradicional">Tradizionale</string>
+    <string name="adj_restaurante_restaurante">Ristorante</string>
     <string name="adj_restaurante_bar">Bar</string>
-    <string name="adj_restaurante_cafe">Cafe</string>
-    <string name="adj_restaurante_theme_park">Theme park</string>
-    <string name="adj_restaurante_italiano">Italian</string>
-    <string name="adj_restaurante_indio">Indian</string>
-    <string name="adj_restaurante_asiatico">Asian</string>
+    <string name="adj_restaurante_cafe">Caffè</string>
+    <string name="adj_restaurante_theme_park">Parco divertimenti</string>
+    <string name="adj_restaurante_italiano">Italiano</string>
+    <string name="adj_restaurante_indio">Indiano</string>
+    <string name="adj_restaurante_asiatico">Asiatico</string>
     <!-- AdjPlato -->
-    <string name="adj_plato_alergia_pescado">Fish allergy</string>
-    <string name="adj_plato_alergia_frutos_secos">Nut allergy</string>
-    <string name="adj_plato_intolerante_lactosa">Lactose intolerant</string>
-    <string name="adj_plato_proteina">High in protein</string>
-    <string name="adj_plato_vegano">Vegan</string>
-    <string name="adj_plato_vegetariano">Vegetarian</string>
-    <string name="adj_plato_saludable">Healthy</string>
-    <string name="adj_plato_celiaco">Celiac</string>
+    <string name="adj_plato_alergia_pescado">Allergia al pesce</string>
+    <string name="adj_plato_alergia_frutos_secos">Allergia alla frutta secca</string>
+    <string name="adj_plato_intolerante_lactosa">Intollerante al lattosio</string>
+    <string name="adj_plato_proteina">Ricco di proteine</string>
+    <string name="adj_plato_vegano">Vegano</string>
+    <string name="adj_plato_vegetariano">Vegetariano</string>
+    <string name="adj_plato_saludable">Sano</string>
+    <string name="adj_plato_celiaco">Celiaco</string>
+
+
+    <!-- ===================== Nombres de los meses (CalendarioScreen / Fechas) ===================== -->
+    <string-array name="meses">
+        <item>Gennaio</item>
+        <item>Febbraio</item>
+        <item>Marzo</item>
+        <item>Aprile</item>
+        <item>Maggio</item>
+        <item>Giugno</item>
+        <item>Luglio</item>
+        <item>Agosto</item>
+        <item>Settembre</item>
+        <item>Ottobre</item>
+        <item>Novembre</item>
+        <item>Dicembre</item>
+    </string-array>
+
+    <!-- ===================== Añadidas el 02/12: textos que no tenían clave ===================== -->
+    <string name="calendario_hora_pasada">Quell\'ora è già passata</string>
+    <string name="calendario_error_fecha_pasada">Non puoi fissare un appuntamento in una data già passata</string>
+    <string name="calendario_error_fecha_invalida">Data oppure ora non valide</string>
+    <string name="calendario_error_plan_duplicado">Hai già salvato questo appuntamento</string>
+
+    <!-- Notificaciones -->
+    <string name="notif_confirmacion_titulo">Appuntamento confermato</string>
+    <string name="notif_recordatorio_titulo">Hai un appuntamento fra mezz\'ora</string>
+    <string name="notif_recordatorio_mensaje">%1$s ti aspetta da %2$s alle %3$s</string>
+    <string name="notif_volver_titulo">DishMatch</string>
+    <string name="notif_volver_mensaje">Sai già dove mangi oggi? Torna a dare un\'occhiata!</string>
+
+    <!-- Autenticación -->
+    <string name="login_entrando">Accesso in corso…</string>
+    <string name="registro_creando">Creazione in corso…</string>
+    <string name="auth_error_sin_sesion">Nessuna sessione aperta</string>
+
+    <!-- MapaScreen.kt -->
+    <string name="mapa_chip_2km">&lt; 2 km</string>
+    <string name="mapa_chip_700m">&lt; 700 m</string>
+    <string name="mapa_chip_400m">&lt; 400 m</string>
+
+    <!-- CrearRestauranteScreen.kt -->
+    <string name="crear_titulo">Aggiungi un nuovo ristorante</string>
+    <string name="crear_datos_local">Dati del locale</string>
+    <string name="crear_nombre_restaurante">Nome del ristorante</string>
+    <string name="crear_ubicacion">Posizione o indirizzo</string>
+    <string name="crear_precio_min">Prezzo min (€)</string>
+    <string name="crear_precio_max">Prezzo max (€)</string>
+    <string name="crear_estilo">Stile gastronomico:</string>
+    <string name="crear_carta">Menù</string>
+    <string name="crear_nombre_plato">Nome del piatto</string>
+    <string name="crear_precio_plato">Prezzo (€)</string>
+    <string name="crear_dietas_plato">Diete e allergeni del piatto:</string>
+    <string name="crear_platos_anadidos">Piatti aggiunti (%1$s):</string>
+    <string name="crear_editar_plato">Modifica piatto</string>
+    <string name="crear_guardar_restaurante">Salva ristorante</string>
+    <string name="crear_precio_euros">%1$s €</string>
+    <string name="crear_error_datos">Inserisci il nome e la posizione del ristorante.</string>
+    <string name="crear_error_sin_platos">Aggiungi almeno un piatto al menù del ristorante.</string>
 
 </resources>
