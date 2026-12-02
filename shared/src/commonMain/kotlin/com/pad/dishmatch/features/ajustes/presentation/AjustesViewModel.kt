@@ -61,9 +61,6 @@ class AjustesViewModel(
             is AjustesAction.CambiarIdioma ->
                 cambiar { it.copy(idioma = action.idioma) }
 
-            is AjustesAction.CambiarRadioBusqueda ->
-                cambiar { it.copy(radioBusquedaKm = action.radioKm) }
-
             is AjustesAction.RestablecerValores -> restablecer()
         }
     }
