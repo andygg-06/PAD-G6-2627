@@ -15,6 +15,16 @@
                               repeatCount="indefinite"/>
         </circle>
     </svg>
+    <script>
+        var actual = Object.getOwnPropertyDescriptor(Navigator.prototype, "languages");
+        var nuevo = Object.assign({}, actual, {
+          get: function () {
+            if (window.__customLocale) return [window.__customLocale];
+            return actual.get.apply(this);
+          }
+        });
+        Object.defineProperty(Navigator.prototype, "languages", nuevo);
+    </script>
     <script type="application/javascript" src="webApp.js"></script>
 </body>
 </html>
