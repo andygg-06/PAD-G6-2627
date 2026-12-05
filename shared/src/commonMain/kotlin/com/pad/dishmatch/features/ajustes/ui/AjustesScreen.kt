@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -22,14 +21,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pad.dishmatch.features.ajustes.domain.model.Idiomas
 import com.pad.dishmatch.features.ajustes.presentation.AjustesAction
 import com.pad.dishmatch.features.ajustes.presentation.AjustesState
 import com.pad.dishmatch.features.ajustes.presentation.AjustesViewModel
+
+import dishmatch.shared.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * ScreenRoot: Conecta el ViewModel con la pantalla composable pura
@@ -66,11 +69,11 @@ fun AjustesScreen(
                     .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp)
             ) {
                 OutlinedButton(onClick = onVolverClick) {
-                    Text("← Volver")
+                    Text(stringResource(Res.string.common_volver))
                 }
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
-                    text = "Ajustes y configuración",
+                    text = stringResource(Res.string.ajustes_titulo),
                     fontWeight = FontWeight.Bold,
                     fontSize = 24.sp
                 )
@@ -87,7 +90,7 @@ fun AjustesScreen(
             // SECCIÓN: APARIENCIA
             item {
                 Text(
-                    text = "APARIENCIA Y PERSONALIZACIÓN",
+                    text = stringResource(Res.string.ajustes_seccion_apariencia),
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
                     color = MaterialTheme.colorScheme.primary
@@ -103,7 +106,7 @@ fun AjustesScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column {
-                                Text("Modo oscuro", fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(Res.string.ajustes_modo_oscuro), fontWeight = FontWeight.SemiBold)
                             }
                             Switch(
                                 checked = state.ajustes.temaOscuro,
@@ -119,19 +122,18 @@ fun AjustesScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column {
-                                Text("Idioma", fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(Res.string.ajustes_idioma), fontWeight = FontWeight.SemiBold)
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                FilterChip(
-                                    selected = state.ajustes.idioma == "Español",
-                                    onClick = { onAction(AjustesAction.CambiarIdioma("Español")) },
-                                    label = { Text("ES") }
-                                )
-                                FilterChip(
-                                    selected = state.ajustes.idioma == "English",
-                                    onClick = { onAction(AjustesAction.CambiarIdioma("English")) },
-                                    label = { Text("EN") }
-                                )
+                                for ((codigo, etiqueta) in listOf(
+                                    Idiomas.ES to "ES", Idiomas.EN to "EN", Idiomas.IT to "IT"
+                                )) {
+                                    FilterChip(
+                                        selected = state.ajustes.idioma == codigo,
+                                        onClick = { onAction(AjustesAction.CambiarIdioma(codigo)) },
+                                        label = { Text(etiqueta) }
+                                    )
+                                }
                             }
                         }
                     }
@@ -141,7 +143,7 @@ fun AjustesScreen(
             // SECCIÓN: NOTIFICACIONES
             item {
                 Text(
-                    text = "NOTIFICACIONES",
+                    text = stringResource(Res.string.ajustes_seccion_notificaciones),
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
                     color = MaterialTheme.colorScheme.primary
@@ -157,8 +159,8 @@ fun AjustesScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column {
-                                Text("Notificaciones de matches", fontWeight = FontWeight.SemiBold)
-                                Text("Avisar cuando alguien haga match contigo", fontSize = 12.sp, color = Color.Gray)
+                                Text(stringResource(Res.string.ajustes_notif_matches), fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(Res.string.ajustes_notif_matches_desc), fontSize = 12.sp, color = Color.Gray)
                             }
                             Switch(
                                 checked = state.ajustes.notificacionesHabilitadas,
@@ -174,8 +176,8 @@ fun AjustesScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column {
-                                Text("Recordatorios de citas", fontWeight = FontWeight.SemiBold)
-                                Text("Alertas previas a la hora de la comida", fontSize = 12.sp, color = Color.Gray)
+                                Text(stringResource(Res.string.ajustes_recordatorios), fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(Res.string.ajustes_recordatorios_desc), fontSize = 12.sp, color = Color.Gray)
                             }
                             Switch(
                                 checked = state.ajustes.avisosCitas,
@@ -195,7 +197,7 @@ fun AjustesScreen(
                     OutlinedButton(
                         onClick = { onAction(AjustesAction.RestablecerValores) }
                     ) {
-                        Text("Restablecer valores por defecto")
+                        Text(stringResource(Res.string.ajustes_restablecer))
                     }
                 }
                 Spacer(modifier = Modifier.height(16.dp))

@@ -2,6 +2,7 @@ package com.pad.dishmatch.features.ajustes.data.repository
 
 import com.pad.dishmatch.core.corrutinas.dispatcherDeEntradaSalida
 import com.pad.dishmatch.features.ajustes.domain.model.Ajustes
+import com.pad.dishmatch.features.ajustes.domain.model.Idiomas
 import com.pad.dishmatch.features.ajustes.domain.repository.AjustesRepository
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.withContext
@@ -30,7 +31,8 @@ class AjustesRepositoryImpl(
     override suspend fun obtenerAjustes(): Ajustes = withContext(dispatcherDeEntradaSalida) {
         val texto = settings.getStringOrNull(KEY_AJUSTES) ?: return@withContext Ajustes()
         try {
-            json.decodeFromString<Ajustes>(texto)
+            val leidos = json.decodeFromString<Ajustes>(texto)
+            leidos.copy(idioma = Idiomas.normalizar(leidos.idioma))
         } catch (_: Exception) {
             // Si lo guardado no se puede leer, por ejemplo porque una versión
             // anterior escribió otro formato, se vuelve a los valores por

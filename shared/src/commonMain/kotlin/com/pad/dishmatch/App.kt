@@ -41,6 +41,10 @@ import com.pad.dishmatch.model.Restaurante
 import com.pad.dishmatch.ui.home.PaginaPrincipal
 import com.pad.dishmatch.ui.theme.TemaDishMatch
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.key
+import com.pad.dishmatch.ui.language.LocalAppLocale
+
 /** Sin espera: la confirmación tiene que salir en cuanto se guarda el plan. */
 private const val SIN_RETRASO = 0L
 
@@ -172,7 +176,7 @@ fun App(
             // condición, en ese frame se dibuja el login y se ve un parpadeo
             // antes de entrar
             val sesionAbiertaPeroTodaviaEnLogin = cuenta != null &&
-                (pantallaActual == "login" || pantallaActual == "registro")
+                    (pantallaActual == "login" || pantallaActual == "registro")
 
             if (authState.comprobandoSesion || sesionAbiertaPeroTodaviaEnLogin) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -181,185 +185,197 @@ fun App(
                 return@Surface
             }
 
-            when (pantallaActual) {
-                "login" -> LoginScreen(
-                    state = authState,
-                    onAction = authViewModel::onAction,
-                    onIrRegistro = {
-                        authViewModel.onAction(AuthAction.LimpiarError)
-                        navegarA("registro")
-                    }
-                )
+            val idioma = ajustesState.ajustes.idioma
 
-                "registro" -> RegistroScreen(
-                    state = authState,
-                    onAction = authViewModel::onAction,
-                    onVolverLogin = {
-                        authViewModel.onAction(AuthAction.LimpiarError)
-                        volverAtras()
-                    }
-                )
+            CompositionLocalProvider(LocalAppLocale provides idioma) {
+                key(idioma) {
+                    when (pantallaActual) {
+                        "login" -> LoginScreen(
+                            state = authState,
+                            onAction = authViewModel::onAction,
+                            onIrRegistro = {
+                                authViewModel.onAction(AuthAction.LimpiarError)
+                                navegarA("registro")
+                            }
+                        )
 
-                "principal" -> PaginaPrincipal(
-                    proximaCita = calendarioState.todasLasCitas.firstOrNull(),
-                    onIrCalendario = { navegarA("calendario") },
-                    onIrMapa = { navegarA("mapa") },
-                    onIrAjustes = { navegarA("ajustes") },
-                    onIrPerfil = { navegarA("perfil") },
-                    onIrConocer = { personaElegida = null; restauranteElegido = null; navegarA("conocer") },
-                    onIrRestaurante = { personaElegida = null; restauranteElegido = null; navegarA("restaurante") }
-                )
+                        "registro" -> RegistroScreen(
+                            state = authState,
+                            onAction = authViewModel::onAction,
+                            onVolverLogin = {
+                                authViewModel.onAction(AuthAction.LimpiarError)
+                                volverAtras()
+                            }
+                        )
 
-                "calendario" -> CalendarioScreenRoot(
-                    viewModel = calendarioViewModel,
-                    onVolverClick = {
-                        planPendiente = null
-                        volverAtras()
-                    },
-                    textoPlanPendiente = planPendiente?.let { (p, r) ->
-                        "Tu plan con ${p.nombre} en ${r.nom}"
-                    },
-                    onGuardarPlan = { dia, mes, anio, horaElegida ->
-                        val plan = planPendiente
-                        if (plan != null) {
-                            calendarioViewModel.guardarPlan(
-                                personaNombre = plan.first.nombre,
-                                restauranteNombre = plan.second.nom,
-                                ubicacion = plan.second.ubicacion,
-                                dia = dia,
-                                mes = mes,
-                                anio = anio,
-                                hora = horaElegida,
-                                // Solo si la cita se ha guardado de verdad: así no
-                                // se programa un aviso de un plan que no existe
-                                onGuardado = { segundosHastaElAviso ->
-                                    // Solo si el usuario quiere avisos de citas
-                                    if (ajustesState.ajustes.avisosCitas) {
+                        "principal" -> PaginaPrincipal(
+                            proximaCita = calendarioState.todasLasCitas.firstOrNull(),
+                            onIrCalendario = { navegarA("calendario") },
+                            onIrMapa = { navegarA("mapa") },
+                            onIrAjustes = { navegarA("ajustes") },
+                            onIrPerfil = { navegarA("perfil") },
+                            onIrConocer = {
+                                personaElegida = null; restauranteElegido =
+                                null; navegarA("conocer")
+                            },
+                            onIrRestaurante = {
+                                personaElegida = null; restauranteElegido =
+                                null; navegarA("restaurante")
+                            }
+                        )
 
-                                        // Dos avisos con dos propósitos: la
-                                        // confirmación sale enseguida y dice que
-                                        // el plan ha quedado guardado
-                                        onProgramarRecordatorio(
-                                            "Plan confirmado",
-                                            "Has quedado con ${plan.first.nombre} en ${plan.second.nom} " +
-                                                "el día $dia a las $horaElegida",
-                                            SIN_RETRASO
-                                        )
+                        "calendario" -> CalendarioScreenRoot(
+                            viewModel = calendarioViewModel,
+                            onVolverClick = {
+                                planPendiente = null
+                                volverAtras()
+                            },
+                            textoPlanPendiente = planPendiente?.let { (p, r) ->
+                                "Tu plan con ${p.nombre} en ${r.nom}"
+                            },
+                            onGuardarPlan = { dia, mes, anio, horaElegida ->
+                                val plan = planPendiente
+                                if (plan != null) {
+                                    calendarioViewModel.guardarPlan(
+                                        personaNombre = plan.first.nombre,
+                                        restauranteNombre = plan.second.nom,
+                                        ubicacion = plan.second.ubicacion,
+                                        dia = dia,
+                                        mes = mes,
+                                        anio = anio,
+                                        hora = horaElegida,
+                                        // Solo si la cita se ha guardado de verdad: así no
+                                        // se programa un aviso de un plan que no existe
+                                        onGuardado = { segundosHastaElAviso ->
+                                            // Solo si el usuario quiere avisos de citas
+                                            if (ajustesState.ajustes.avisosCitas) {
 
-                                        // Y el recordatorio, que llega media hora
-                                        // antes. Llega null si la cita no admite
-                                        // aviso: entonces solo va la confirmación
-                                        if (segundosHastaElAviso != null) {
-                                            onProgramarRecordatorio(
-                                                "Tienes plan dentro de media hora",
-                                                "${plan.first.nombre} te espera en ${plan.second.nom} " +
-                                                    "a las $horaElegida",
-                                                segundosHastaElAviso
-                                            )
+                                                // Dos avisos con dos propósitos: la
+                                                // confirmación sale enseguida y dice que
+                                                // el plan ha quedado guardado
+                                                onProgramarRecordatorio(
+                                                    "Plan confirmado",
+                                                    "Has quedado con ${plan.first.nombre} en ${plan.second.nom} " +
+                                                            "el día $dia a las $horaElegida",
+                                                    SIN_RETRASO
+                                                )
+
+                                                // Y el recordatorio, que llega media hora
+                                                // antes. Llega null si la cita no admite
+                                                // aviso: entonces solo va la confirmación
+                                                if (segundosHastaElAviso != null) {
+                                                    onProgramarRecordatorio(
+                                                        "Tienes plan dentro de media hora",
+                                                        "${plan.first.nombre} te espera en ${plan.second.nom} " +
+                                                                "a las $horaElegida",
+                                                        segundosHastaElAviso
+                                                    )
+                                                }
+                                            }
+                                            planPendiente = null
+                                            personaElegida = null
+                                            restauranteElegido = null
+                                            reiniciarA("principal")
                                         }
-                                    }
-                                    planPendiente = null
-                                    personaElegida = null
-                                    restauranteElegido = null
+                                    )
+                                }
+                            }
+                        )
+
+                        "mapa" -> MapaScreenRoot(
+                            viewModel = mapaViewModel,
+                            onVolverClick = { volverAtras() }
+                        )
+
+                        "ajustes" -> AjustesScreenRoot(
+                            viewModel = ajustesViewModel,
+                            onVolverClick = { volverAtras() }
+                        )
+
+                        "perfil" -> PerfilScreen(
+                            perfil = perfil,
+                            onGuardar = { authViewModel.onAction(AuthAction.GuardarPerfil(it)) },
+                            onVolverClick = { volverAtras() },
+                            onCerrarSesion = {
+                                authViewModel.onAction(AuthAction.CerrarSesion)
+                                personaElegida = null
+                                restauranteElegido = null
+                                planPendiente = null
+                                reiniciarA("login")
+                            }
+                        )
+
+                        "restaurante" -> RestaurantesScreenRoot(
+                            viewModel = restaurantesViewModel,
+                            miPerfil = perfil,
+                            persona = personaElegida,
+                            onVolverClick = {
+                                personaElegida = null
+                                volverAtras()
+                            },
+                            onCrearRestauranteClick = { navegarA("crear_restaurante") },
+                            onElegir = { r, luegoPersona ->
+                                restauranteElegido = r
+                                val p = personaElegida
+                                if (p != null) {
+                                    navegarA("recomendacion")
+                                } else if (luegoPersona) {
+                                    navegarA("conocer")
+                                } else {
+                                    navegarA("recomendacion")
+                                }
+                            }
+                        )
+
+                        "crear_restaurante" -> CrearRestauranteScreen(
+                            onVolverClick = { volverAtras() },
+                            onGuardarRestaurante = { nuevo ->
+                                // El alta pasa por el ViewModel: App ya no toca datos
+                                restaurantesViewModel.agregarRestaurante(nuevo)
+                                volverAtras()
+                            }
+                        )
+
+                        "conocer" -> ConocerScreenRoot(
+                            viewModel = conocerViewModel,
+                            miPerfil = perfil,
+                            restaurante = restauranteElegido,
+                            onVolverClick = {
+                                restauranteElegido = null
+                                volverAtras()
+                            },
+                            onQuedar = { p ->
+                                personaElegida = p
+                                val r = restauranteElegido
+                                if (r != null) {
+                                    navegarA("recomendacion")
+                                } else {
+                                    navegarA("restaurante")
+                                }
+                            }
+                        )
+
+                        "recomendacion" -> RecomendacionPlatoScreenRoot(
+                            viewModel = recomendacionViewModel,
+                            miPerfil = perfil,
+                            persona = personaElegida,
+                            restaurante = restauranteElegido,
+                            onVolverClick = {
+                                volverAtras()
+                            },
+                            onConfirmarPlan = {
+                                val p = personaElegida
+                                val r = restauranteElegido
+                                if (p != null && r != null) {
+                                    planPendiente = p to r
+                                    navegarA("calendario")
+                                } else {
                                     reiniciarA("principal")
                                 }
-                            )
-                        }
+                            }
+                        )
                     }
-                )
-
-                "mapa" -> MapaScreenRoot(
-                    viewModel = mapaViewModel,
-                    onVolverClick = { volverAtras() }
-                )
-
-                "ajustes" -> AjustesScreenRoot(
-                    viewModel = ajustesViewModel,
-                    onVolverClick = { volverAtras() }
-                )
-
-                "perfil" -> PerfilScreen(
-                    perfil = perfil,
-                    onGuardar = { authViewModel.onAction(AuthAction.GuardarPerfil(it)) },
-                    onVolverClick = { volverAtras() },
-                    onCerrarSesion = {
-                        authViewModel.onAction(AuthAction.CerrarSesion)
-                        personaElegida = null
-                        restauranteElegido = null
-                        planPendiente = null
-                        reiniciarA("login")
-                    }
-                )
-
-                "restaurante" -> RestaurantesScreenRoot(
-                    viewModel = restaurantesViewModel,
-                    miPerfil = perfil,
-                    persona = personaElegida,
-                    onVolverClick = {
-                        personaElegida = null
-                        volverAtras()
-                    },
-                    onCrearRestauranteClick = { navegarA("crear_restaurante") },
-                    onElegir = { r, luegoPersona ->
-                        restauranteElegido = r
-                        val p = personaElegida
-                        if (p != null) {
-                            navegarA("recomendacion")
-                        } else if (luegoPersona) {
-                            navegarA("conocer")
-                        } else {
-                            navegarA("recomendacion")
-                        }
-                    }
-                )
-
-                "crear_restaurante" -> CrearRestauranteScreen(
-                    onVolverClick = { volverAtras() },
-                    onGuardarRestaurante = { nuevo ->
-                        // El alta pasa por el ViewModel: App ya no toca datos
-                        restaurantesViewModel.agregarRestaurante(nuevo)
-                        volverAtras()
-                    }
-                )
-
-                "conocer" -> ConocerScreenRoot(
-                    viewModel = conocerViewModel,
-                    miPerfil = perfil,
-                    restaurante = restauranteElegido,
-                    onVolverClick = {
-                        restauranteElegido = null
-                        volverAtras()
-                    },
-                    onQuedar = { p ->
-                        personaElegida = p
-                        val r = restauranteElegido
-                        if (r != null) {
-                            navegarA("recomendacion")
-                        } else {
-                            navegarA("restaurante")
-                        }
-                    }
-                )
-
-                "recomendacion" -> RecomendacionPlatoScreenRoot(
-                    viewModel = recomendacionViewModel,
-                    miPerfil = perfil,
-                    persona = personaElegida,
-                    restaurante = restauranteElegido,
-                    onVolverClick = {
-                        volverAtras()
-                    },
-                    onConfirmarPlan = {
-                        val p = personaElegida
-                        val r = restauranteElegido
-                        if (p != null && r != null) {
-                            planPendiente = p to r
-                            navegarA("calendario")
-                        } else {
-                            reiniciarA("principal")
-                        }
-                    }
-                )
+                }
             }
         }
     }
