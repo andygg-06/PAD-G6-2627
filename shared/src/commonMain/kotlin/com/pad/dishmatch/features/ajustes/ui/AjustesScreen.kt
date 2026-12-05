@@ -31,7 +31,18 @@ import com.pad.dishmatch.features.ajustes.presentation.AjustesAction
 import com.pad.dishmatch.features.ajustes.presentation.AjustesState
 import com.pad.dishmatch.features.ajustes.presentation.AjustesViewModel
 
-import dishmatch.shared.generated.resources.*
+import dishmatch.shared.generated.resources.Res
+import dishmatch.shared.generated.resources.ajustes_idioma
+import dishmatch.shared.generated.resources.ajustes_modo_oscuro
+import dishmatch.shared.generated.resources.ajustes_notif_matches
+import dishmatch.shared.generated.resources.ajustes_notif_matches_desc
+import dishmatch.shared.generated.resources.ajustes_recordatorios
+import dishmatch.shared.generated.resources.ajustes_recordatorios_desc
+import dishmatch.shared.generated.resources.ajustes_restablecer
+import dishmatch.shared.generated.resources.ajustes_seccion_apariencia
+import dishmatch.shared.generated.resources.ajustes_seccion_notificaciones
+import dishmatch.shared.generated.resources.common_volver
+import dishmatch.shared.generated.resources.ajustes_titulo
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -61,8 +72,8 @@ fun AjustesScreen(
 ) {
     Scaffold(
         topBar = {
-            // El boton arriba y el titulo debajo: asi el titulo nunca
-            // se queda sin sitio ni se mete debajo del boton
+            // El botón arriba y el título debajo: asi el título nunca
+            // se queda sin sitio ni se mete debajo del botón
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -124,14 +135,13 @@ fun AjustesScreen(
                             Column {
                                 Text(stringResource(Res.string.ajustes_idioma), fontWeight = FontWeight.SemiBold)
                             }
+                            val idiomaActual = Idiomas.normalizar(state.ajustes.idioma)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                for ((codigo, etiqueta) in listOf(
-                                    Idiomas.ES to "ES", Idiomas.EN to "EN", Idiomas.IT to "IT"
-                                )) {
+                                for (codigo in Idiomas.soportados) {
                                     FilterChip(
-                                        selected = state.ajustes.idioma == codigo,
+                                        selected = idiomaActual == codigo,
                                         onClick = { onAction(AjustesAction.CambiarIdioma(codigo)) },
-                                        label = { Text(etiqueta) }
+                                        label = { Text(codigo.uppercase()) }
                                     )
                                 }
                             }

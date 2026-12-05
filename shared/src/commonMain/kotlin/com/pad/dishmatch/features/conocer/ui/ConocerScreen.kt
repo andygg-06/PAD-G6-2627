@@ -32,6 +32,7 @@ import com.pad.dishmatch.model.AdjPersonas
 import com.pad.dishmatch.model.AdjPlato
 import com.pad.dishmatch.model.Perfil
 import com.pad.dishmatch.model.Restaurante
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Conecta el ViewModel con la pantalla pura.
@@ -112,7 +113,7 @@ fun ConocerScreen(
                             val nuevo = if (state.filtroDieta == dieta) null else dieta
                             onAction(ConocerAction.CambiarFiltroDieta(nuevo))
                         },
-                        label = { Text(dieta.adj) }
+                        label = { Text(stringResource(dieta.adj)) }
                     )
                 }
             }
@@ -130,7 +131,7 @@ fun ConocerScreen(
                                 if (state.filtroPersonalidad == personalidad) null else personalidad
                             onAction(ConocerAction.CambiarFiltroPersonalidad(nuevo))
                         },
-                        label = { Text(personalidad.adj) }
+                        label = { Text(stringResource(personalidad.adj)) }
                     )
                 }
             }

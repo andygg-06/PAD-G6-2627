@@ -35,6 +35,20 @@ import com.pad.dishmatch.model.AdjPlato
 import com.pad.dishmatch.model.AdjRestaurante
 import com.pad.dishmatch.model.Perfil
 
+import dishmatch.shared.generated.resources.Res
+import dishmatch.shared.generated.resources.common_cancelar
+import dishmatch.shared.generated.resources.common_guardar
+import dishmatch.shared.generated.resources.common_volver
+import dishmatch.shared.generated.resources.perfil_biografia
+import dishmatch.shared.generated.resources.perfil_biografia_hint
+import dishmatch.shared.generated.resources.perfil_cerrar_sesion
+import dishmatch.shared.generated.resources.perfil_nombre
+import dishmatch.shared.generated.resources.perfil_seccion_basicos
+import dishmatch.shared.generated.resources.perfil_seccion_dieta
+import dishmatch.shared.generated.resources.perfil_subtitulo
+import dishmatch.shared.generated.resources.perfil_titulo
+import org.jetbrains.compose.resources.stringResource
+
 private const val MAX_BIO = 200
 
 @Composable
@@ -61,27 +75,27 @@ fun PerfilScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         OutlinedButton(onClick = onVolverClick) {
-            Text("← Volver")
+            Text(stringResource(Res.string.common_volver))
         }
 
         Text(
-            text = "Tu perfil",
+            text = stringResource(Res.string.perfil_titulo),
             fontWeight = FontWeight.Bold,
             fontSize = 24.sp
         )
 
         Text(
-            text = "Esto es lo que usamos para recomendarte sitios y personas.",
+            text = stringResource(Res.string.perfil_subtitulo),
             fontSize = 13.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        TituloSeccion("DATOS BÁSICOS")
+        TituloSeccion(stringResource(Res.string.perfil_seccion_basicos))
 
         OutlinedTextField(
             value = nombre,
             onValueChange = { nombre = it },
-            label = { Text("Nombre") },
+            label = { Text(stringResource(Res.string.perfil_nombre)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
@@ -89,8 +103,8 @@ fun PerfilScreen(
         OutlinedTextField(
             value = biografia,
             onValueChange = { if (it.length <= MAX_BIO) biografia = it },
-            label = { Text("Biografía") },
-            placeholder = { Text("¿Qué te gusta comer? ¿Cómo eres en la mesa?") },
+            label = { Text(stringResource(Res.string.perfil_biografia)) },
+            placeholder = { Text(stringResource(Res.string.perfil_biografia_hint)) },
             supportingText = {
                 Text(
                     text = "${biografia.length}/$MAX_BIO",
@@ -102,9 +116,9 @@ fun PerfilScreen(
             modifier = Modifier.fillMaxWidth()
         )
 
-        Seccion("DIETA Y ALERGIAS") {
+        Seccion(stringResource(Res.string.perfil_seccion_dieta)) {
             for (opcion in AdjPlato.entries) {
-                FilaOpcion(opcion.adj, opcion in dieta) { marcada ->
+                FilaOpcion(stringResource(opcion.adj), opcion in dieta) { marcada ->
                     dieta = if (marcada) dieta + opcion else dieta - opcion
                 }
             }
@@ -112,7 +126,7 @@ fun PerfilScreen(
 
         Seccion("CÓMO ERES") {
             for (opcion in AdjPersonas.entries) {
-                FilaOpcion(opcion.adj, opcion in personalidad) { marcada ->
+                FilaOpcion(stringResource(opcion.adj), opcion in personalidad) { marcada ->
                     personalidad = if (marcada) personalidad + opcion else personalidad - opcion
                 }
             }
@@ -120,7 +134,7 @@ fun PerfilScreen(
 
         Seccion("A QUIÉN BUSCAS") {
             for (opcion in AdjPersonas.entries) {
-                FilaOpcion(opcion.adj, opcion in busco) { marcada ->
+                FilaOpcion(stringResource(opcion.adj), opcion in busco) { marcada ->
                     busco = if (marcada) busco + opcion else busco - opcion
                 }
             }
@@ -128,7 +142,7 @@ fun PerfilScreen(
 
         Seccion("RESTAURANTES QUE TE GUSTAN") {
             for (opcion in AdjRestaurante.entries) {
-                FilaOpcion(opcion.adj, opcion in estilos) { marcada ->
+                FilaOpcion(stringResource(opcion.adj), opcion in estilos) { marcada ->
                     estilos = if (marcada) estilos + opcion else estilos - opcion
                 }
             }
@@ -152,14 +166,14 @@ fun PerfilScreen(
                 .fillMaxWidth()
                 .height(50.dp)
         ) {
-            Text("Guardar")
+            Text(stringResource(Res.string.common_guardar))
         }
 
         TextButton(
             onClick = onVolverClick,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Cancelar")
+            Text(stringResource(Res.string.common_cancelar))
         }
 
         HorizontalDivider()
@@ -169,7 +183,7 @@ fun PerfilScreen(
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(
-                text = "Cerrar sesión",
+                text = stringResource(Res.string.perfil_cerrar_sesion),
                 color = MaterialTheme.colorScheme.error
             )
         }

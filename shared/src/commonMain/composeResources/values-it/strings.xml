@@ -17,6 +17,7 @@
     <string name="auth_password">Password</string>
     <string name="login_titulo">Accedi</string>
     <string name="login_entrar">Entra</string>
+    <string name="login_entrado">Accesso in corso...</string>
     <string name="login_ir_registro">Non hai un account? Registrati</string>
 
     <!-- ===================== RegistroScreen.kt ===================== -->

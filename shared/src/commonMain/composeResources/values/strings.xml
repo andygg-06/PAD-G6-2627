@@ -15,8 +15,9 @@
     <!-- ===================== LoginScreen.kt ===================== -->
     <string name="auth_correo">Correo</string>
     <string name="auth_password">Contraseña</string>
-    <string name="login_titulo">Inicia sesión</string>
+    <string name="login_titulo">Iniciar sesión</string>
     <string name="login_entrar">Entrar</string>
+    <string name="login_entrado">Entrando...</string>
     <string name="login_ir_registro">¿No tienes cuenta? Regístrate</string>
 
     <!-- ===================== RegistroScreen.kt ===================== -->
@@ -55,7 +56,7 @@
     <string name="ajustes_seccion_apariencia">APARIENCIA Y PERSONALIZACIÓN</string>
     <string name="ajustes_modo_oscuro">Modo oscuro</string>
     <string name="ajustes_modo_oscuro_desc">Interfaz personalizable (Carta diseño)</string>
-    <string name="ajustes_idioma">Idioma (Mr. Worldwide)</string>
+    <string name="ajustes_idioma">Idioma</string>
     <string name="ajustes_idioma_desc">Idioma de la aplicación</string>
     <string name="ajustes_seccion_notificaciones">NOTIFICACIONES</string>
     <string name="ajustes_notif_matches">Notificaciones de matches</string>
@@ -148,7 +149,7 @@
 
     <!-- ===================== model/Preferencias.kt (enums) ===================== -->
     <!-- AdjPersonas -->
-    <string name="adj_persona_fiestero">Le gusta la fiesta</string>
+    <string name="adj_persona_fiestero">Fiestero</string>
     <string name="adj_persona_alto">Alto</string>
     <string name="adj_persona_bajo">Bajo</string>
     <string name="adj_persona_romantico">Romántico</string>
