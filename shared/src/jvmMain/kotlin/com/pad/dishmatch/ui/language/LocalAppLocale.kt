@@ -1,0 +1,22 @@
+package com.pad.dishmatch.ui.language
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ProvidedValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import java.util.Locale
+
+actual object LocalAppLocale {
+    private var default: Locale? = null
+    private val Local = staticCompositionLocalOf { Locale.getDefault().toString() }
+
+    actual val current: String
+        @Composable get() = Local.current
+
+    @Composable
+    actual infix fun provides(value: String?): ProvidedValue<*> {
+        if (default == null) default = Locale.getDefault()
+        val nuevo = if (value == null) default!! else Locale.forLanguageTag(value)
+        Locale.setDefault(nuevo)
+        return Local.provides(nuevo.toString())
+    }
+}
