@@ -1,4 +1,5 @@
 package com.pad.dishmatch.ui.language
+/*
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ProvidedValue
@@ -8,4 +9,4 @@ expect object LocalAppLocale {
         @Composable get
     @Composable
     infix fun provides(value: String?): ProvidedValue<*>
-}
+}*/
