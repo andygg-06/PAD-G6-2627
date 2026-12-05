@@ -44,12 +44,12 @@ fun PerfilScreen(
     onVolverClick: () -> Unit,
     onCerrarSesion: () -> Unit = {}
 ) {
-    var nombre by remember { mutableStateOf(perfil.nombre) }
-    var biografia by remember { mutableStateOf(perfil.biografia) }
-    var dieta by remember { mutableStateOf(perfil.dieta) }
-    var personalidad by remember { mutableStateOf(perfil.personalidad) }
-    var busco by remember { mutableStateOf(perfil.busco) }
-    var estilos by remember { mutableStateOf(perfil.estilosRestaurante) }
+
+    //un único estado con todos los datos de perfil
+    // Se edita una copia y solo se guarda al pulsar el boton guardar
+    //asi solo un mutable state of
+    var borrador by remember { mutableStateOf(perfil) }
+
 
     // Sin horizontalAlignment: todo alineado a la izquierda.
     // Centrando cada fila, cada casilla quedaba a una sangria distinta.
@@ -79,75 +79,73 @@ fun PerfilScreen(
         TituloSeccion("DATOS BÁSICOS")
 
         OutlinedTextField(
-            value = nombre,
-            onValueChange = { nombre = it },
+            //se actualiza con copy creando nuevo perfil
+            value = borrador.nombre,
+            onValueChange = { borrador = borrador.copy(nombre = it) },
             label = { Text("Nombre") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
 
         OutlinedTextField(
-            value = biografia,
-            onValueChange = { if (it.length <= MAX_BIO) biografia = it },
+            value = borrador.biografia,
+            onValueChange = { if (it.length <= MAX_BIO) borrador = borrador.copy(biografia = it) },
+            supportingText = { Text("${borrador.biografia.length}/$MAX_BIO",
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.End) },
             label = { Text("Biografía") },
             placeholder = { Text("¿Qué te gusta comer? ¿Cómo eres en la mesa?") },
-            supportingText = {
-                Text(
-                    text = "${biografia.length}/$MAX_BIO",
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.End
-                )
-            },
+
             minLines = 3,
             modifier = Modifier.fillMaxWidth()
         )
 
         Seccion("DIETA Y ALERGIAS") {
             for (opcion in AdjPlato.entries) {
-                FilaOpcion(opcion.adj, opcion in dieta) { marcada ->
-                    dieta = if (marcada) dieta + opcion else dieta - opcion
+                FilaOpcion(opcion.adj, opcion in borrador.dieta) { marcada ->
+                    borrador = borrador.copy(
+                        dieta = if (marcada) borrador.dieta + opcion else borrador.dieta - opcion
+                    )
                 }
             }
         }
 
         Seccion("CÓMO ERES") {
             for (opcion in AdjPersonas.entries) {
-                FilaOpcion(opcion.adj, opcion in personalidad) { marcada ->
-                    personalidad = if (marcada) personalidad + opcion else personalidad - opcion
+                FilaOpcion(opcion.adj, opcion in borrador.personalidad) { marcada ->
+                    borrador = borrador.copy(
+                        personalidad = if (marcada) borrador.personalidad + opcion else borrador.personalidad - opcion
+                    )
                 }
             }
         }
 
         Seccion("A QUIÉN BUSCAS") {
             for (opcion in AdjPersonas.entries) {
-                FilaOpcion(opcion.adj, opcion in busco) { marcada ->
-                    busco = if (marcada) busco + opcion else busco - opcion
+                FilaOpcion(opcion.adj, opcion in borrador.busco) { marcada ->
+                    borrador = borrador.copy(
+                        busco = if (marcada) borrador.busco + opcion else borrador.busco - opcion
+                    )
                 }
             }
         }
 
         Seccion("RESTAURANTES QUE TE GUSTAN") {
             for (opcion in AdjRestaurante.entries) {
-                FilaOpcion(opcion.adj, opcion in estilos) { marcada ->
-                    estilos = if (marcada) estilos + opcion else estilos - opcion
+                FilaOpcion(opcion.adj, opcion in borrador.estilosRestaurante) { marcada ->
+                    borrador = borrador.copy(
+                        estilosRestaurante = if (marcada) borrador.estilosRestaurante + opcion
+                        else borrador.estilosRestaurante - opcion
+                    )
                 }
             }
         }
 
         Button(
-            onClick = {
-                onGuardar(
-                    perfil.copy(
-                        nombre = nombre,
-                        biografia = biografia,
-                        dieta = dieta,
-                        personalidad = personalidad,
-                        busco = busco,
-                        estilosRestaurante = estilos
-                    )
-                )
-                onVolverClick()
-            },
+            //mucho mas corto ahora sin actualizar cada
+            //parametro por separado
+            onClick = { onGuardar(borrador);
+                onVolverClick() },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(50.dp)
