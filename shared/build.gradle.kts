@@ -67,6 +67,12 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+            //navegación con rutas
+            implementation("org.jetbrains.androidx.navigation:navigation-compose:2.10.0-rc01")
+            //diseños adaptativos
+            implementation("org.jetbrains.compose.material3.adaptive:adaptive:1.3.0")
+            implementation("org.jetbrains.compose.material3.adaptive:adaptive-layout:1.3.0")
+            implementation("org.jetbrains.compose.material3.adaptive:adaptive-navigation:1.3.0")
         }
         jsMain.dependencies {
             implementation(libs.wrappers.browser)
