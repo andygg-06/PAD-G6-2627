@@ -122,14 +122,7 @@ fun AjustesScreen(
                                 Text("Idioma", fontWeight = FontWeight.SemiBold)
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                for ((codigo, etiqueta) in listOf("es" to "ES", "en" to "EN", "it" to "IT")) {
-                                    FilterChip(
-                                        selected = state.ajustes.idioma == codigo,
-                                        onClick = { onAction(AjustesAction.CambiarIdioma(codigo)) },
-                                        label = { Text(etiqueta) }
-                                    )
-                                }
-                                /*FilterChip(
+                                FilterChip(
                                     selected = state.ajustes.idioma == "Español",
                                     onClick = { onAction(AjustesAction.CambiarIdioma("Español")) },
                                     label = { Text("ES") }
@@ -138,7 +131,7 @@ fun AjustesScreen(
                                     selected = state.ajustes.idioma == "English",
                                     onClick = { onAction(AjustesAction.CambiarIdioma("English")) },
                                     label = { Text("EN") }
-                                )*/
+                                )
                             }
                         }
                     }
