@@ -16,6 +16,6 @@ import kotlinx.serialization.Serializable
 data class Ajustes(
     val temaOscuro: Boolean = false,
     val notificacionesHabilitadas: Boolean = true,
-    val idioma: String = "Español",
+    val idioma: String = "es",
     val avisosCitas: Boolean = true
 )
