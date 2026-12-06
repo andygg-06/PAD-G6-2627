@@ -29,7 +29,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pad.dishmatch.features.calendario.domain.model.Cita
+
 import dishmatch.shared.generated.resources.Res
+import dishmatch.shared.generated.resources.home_accesos_rapidos
+import dishmatch.shared.generated.resources.home_ajustes
+import dishmatch.shared.generated.resources.home_calendario
+import dishmatch.shared.generated.resources.home_cita_con
+import dishmatch.shared.generated.resources.home_cita_fecha
+import dishmatch.shared.generated.resources.home_conocer_desc
+import dishmatch.shared.generated.resources.home_conocer_titulo
+import dishmatch.shared.generated.resources.home_mapa
+import dishmatch.shared.generated.resources.home_mi_perfil
+import dishmatch.shared.generated.resources.home_proximo_plan
+import dishmatch.shared.generated.resources.home_restaurante_desc
+import dishmatch.shared.generated.resources.home_restaurante_titulo
+import dishmatch.shared.generated.resources.home_titulo
+import dishmatch.shared.generated.resources.home_ver
 import dishmatch.shared.generated.resources.ic_ajustes
 import dishmatch.shared.generated.resources.ic_calendario
 import dishmatch.shared.generated.resources.ic_mapa
@@ -37,8 +52,10 @@ import dishmatch.shared.generated.resources.ic_perfil
 import dishmatch.shared.generated.resources.ic_personas
 import dishmatch.shared.generated.resources.ic_restaurante
 import dishmatch.shared.generated.resources.logo
+
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PaginaPrincipal(
@@ -84,7 +101,7 @@ fun PaginaPrincipal(
             ) {
                 Image(
                     painter = painterResource(Res.drawable.ic_perfil),
-                    contentDescription = "Mi perfil",
+                    contentDescription = stringResource(Res.string.home_mi_perfil),
                     modifier = Modifier.size(26.dp)
                 )
             }
@@ -110,26 +127,26 @@ fun PaginaPrincipal(
                     Spacer(modifier = Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "TU PRÓXIMO PLAN",
+                            text = stringResource(Res.string.home_proximo_plan),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "Día ${proximaCita.diaMes} a las ${proximaCita.hora}",
+                            text = stringResource(Res.string.home_cita_fecha, proximaCita.diaMes, proximaCita.hora),
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         Text(
-                            text = "Con ${proximaCita.personaNombre} en ${proximaCita.restauranteNombre}",
+                            text = stringResource(Res.string.home_cita_con, proximaCita.personaNombre, proximaCita.restauranteNombre),
                             fontSize = 13.sp,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                     }
                     Text(
-                        text = "Ver →",
+                        text = stringResource(Res.string.home_ver),
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
                         fontSize = 14.sp
@@ -140,7 +157,7 @@ fun PaginaPrincipal(
         }
 
         Text(
-            text = "¿Con quién comes hoy?",
+            text = stringResource(Res.string.home_titulo),
             fontSize = 27.sp,
             fontWeight = FontWeight.Bold
         )
@@ -149,8 +166,8 @@ fun PaginaPrincipal(
 
         // Las dos acciones principales de la aplicacion
         AccionPrincipal(
-            titulo = "Conocer a alguien",
-            descripcion = "Personas con tus mismos gustos, cerca de ti",
+            titulo = stringResource(Res.string.home_conocer_titulo),
+            descripcion = stringResource(Res.string.home_conocer_desc),
             imagen = Res.drawable.ic_personas,
             onClick = onIrConocer
         )
@@ -158,8 +175,8 @@ fun PaginaPrincipal(
         Spacer(modifier = Modifier.height(14.dp))
 
         AccionPrincipal(
-            titulo = "Elegir restaurante",
-            descripcion = "Sitios que encajan con tu carta de preferencias",
+            titulo = stringResource(Res.string.home_restaurante_titulo),
+            descripcion = stringResource(Res.string.home_restaurante_desc),
             imagen = Res.drawable.ic_restaurante,
             onClick = onIrRestaurante
         )
@@ -167,7 +184,7 @@ fun PaginaPrincipal(
         Spacer(modifier = Modifier.height(30.dp))
 
         Text(
-            text = "ACCESOS RÁPIDOS",
+            text = stringResource(Res.string.home_accesos_rapidos),
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -178,19 +195,19 @@ fun PaginaPrincipal(
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             AccesoRapido(
                 modifier = Modifier.weight(1f),
-                titulo = "Calendario",
+                titulo = stringResource(Res.string.home_calendario),
                 imagen = Res.drawable.ic_calendario,
                 onClick = onIrCalendario
             )
             AccesoRapido(
                 modifier = Modifier.weight(1f),
-                titulo = "Mapa",
+                titulo = stringResource(Res.string.home_mapa),
                 imagen = Res.drawable.ic_mapa,
                 onClick = onIrMapa
             )
             AccesoRapido(
                 modifier = Modifier.weight(1f),
-                titulo = "Ajustes",
+                titulo = stringResource(Res.string.home_ajustes),
                 imagen = Res.drawable.ic_ajustes,
                 onClick = onIrAjustes
             )

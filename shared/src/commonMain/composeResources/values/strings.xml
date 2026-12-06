@@ -10,13 +10,19 @@
     <!-- ===================== App.kt ===================== -->
     <string name="notif_plan_titulo">Tienes plan</string>
     <string name="notif_plan_mensaje">Has quedado con %1$s en %2$s el día %3$s a las %4$s</string>
+    <string name="notif_confirmacion_titulo">Plan confirmado</string>
+    <string name="notif_recordatorio_titulo">Tienes plan dentro de media hora</string>
+    <string name="notif_recordatorio_mensaje">%1$s te espera en %2$s a las %3$s</string>
+    <string name="notif_volver_titulo">DishMatch</string>
+    <string name="notif_volver_mensaje">¿Ya sabes dónde comes hoy? ¡Vuelve a entrar!</string>
     <string name="app_plan_pendiente">Tu plan con %1$s en %2$s</string>
 
     <!-- ===================== LoginScreen.kt ===================== -->
     <string name="auth_correo">Correo</string>
     <string name="auth_password">Contraseña</string>
-    <string name="login_titulo">Inicia sesión</string>
+    <string name="login_titulo">Iniciar sesión</string>
     <string name="login_entrar">Entrar</string>
+    <string name="login_entrando">Entrando…</string>
     <string name="login_ir_registro">¿No tienes cuenta? Regístrate</string>
 
     <!-- ===================== RegistroScreen.kt ===================== -->
@@ -29,6 +35,7 @@
         restaurantes y personas compatibles. Es opcional y puedo retirarlo cuando quiera.
     </string>
     <string name="registro_boton">Crear cuenta</string>
+    <string name="registro_creando">Creando…</string>
 
     <!-- ===================== Errores de autenticación (Cuenta.kt / AuthRepositoryImpl.kt) ===================== -->
     <string name="auth_error_correo_invalido">Correo no válido</string>
@@ -37,9 +44,14 @@
     <string name="auth_error_credenciales">Correo o contraseña incorrectos</string>
     <string name="auth_error_nombre_vacio">Escribe tu nombre</string>
     <string name="auth_error_passwords_distintas">Las contraseñas no coinciden</string>
+    <string name="auth_error_sin_sesion">No hay ninguna sesión abierta</string>
 
     <!-- ===================== PaginaPrincipal.kt ===================== -->
     <string name="home_mi_perfil">Mi perfil</string>
+    <string name="home_proximo_plan">TU PRÓXIMO PLAN</string>
+    <string name="home_cita_fecha">Día %1$s a las %2$s</string>
+    <string name="home_cita_con">Con %1$s en %2$s</string>
+    <string name="home_ver">Ver →</string>
     <string name="home_titulo">¿Con quién comes hoy?</string>
     <string name="home_conocer_titulo">Conocer a alguien</string>
     <string name="home_conocer_desc">Personas con tus mismos gustos, cerca de ti</string>
@@ -55,7 +67,7 @@
     <string name="ajustes_seccion_apariencia">APARIENCIA Y PERSONALIZACIÓN</string>
     <string name="ajustes_modo_oscuro">Modo oscuro</string>
     <string name="ajustes_modo_oscuro_desc">Interfaz personalizable (Carta diseño)</string>
-    <string name="ajustes_idioma">Idioma (Mr. Worldwide)</string>
+    <string name="ajustes_idioma">Idioma</string>
     <string name="ajustes_idioma_desc">Idioma de la aplicación</string>
     <string name="ajustes_seccion_notificaciones">NOTIFICACIONES</string>
     <string name="ajustes_notif_matches">Notificaciones de matches</string>
@@ -80,15 +92,6 @@
     <string name="calendario_cena">Cena · 21:00</string>
     <string name="calendario_guardar_dia">Guardar el día %1$s a las %2$s</string>
     <string name="calendario_mes">%1$s %2$s</string>
-    <string-array name="calendario_dias_semana">
-        <item>L</item>
-        <item>M</item>
-        <item>X</item>
-        <item>J</item>
-        <item>V</item>
-        <item>S</item>
-        <item>D</item>
-    </string-array>
     <string name="calendario_destacadas">CITAS DESTACADAS (DÍA %1$s)</string>
     <string name="calendario_sin_citas">No tienes citas programadas para el día %1$s.\n¡Selecciona un día en el calendario para ver o agendar tus quedadas!</string>
     <string name="calendario_cita_con">CITA CON: %1$s</string>
@@ -100,6 +103,10 @@
     <string name="calendario_todas">TODAS TUS PRÓXIMAS CITAS</string>
     <string name="calendario_cita_con_simple">Cita con %1$s</string>
     <string name="calendario_dia_flecha">Día %1$s →</string>
+    <string name="calendario_hora_pasada">Esa hora ya ha pasado</string>
+    <string name="calendario_error_fecha_pasada">No puedes quedar en una fecha que ya ha pasado</string>
+    <string name="calendario_error_fecha_invalida">Fecha u hora no válidas</string>
+    <string name="calendario_error_plan_duplicado">Ya tienes ese plan guardado</string>
 
     <!-- ===================== ConocerScreen.kt ===================== -->
     <string name="conocer_cita_en">Cita en %1$s: personas que encajan</string>
@@ -117,10 +124,19 @@
     <string name="conocer_quedar">🍽️¡Quedar!</string>
 
     <!-- ===================== RestaurantesScreen.kt ===================== -->
+    <string name="restaurante_anadir_local">+ Añadir local</string>
     <string name="restaurante_quedada_con">Quedada con %1$s: restaurantes recomendados</string>
+    <string name="restaurante_rango_precio">Rango de precio:</string>
+    <string name="restaurante_estilo_comida">Estilos de comida:</string>
     <string name="restaurante_solo_aptos">Solo los que encajan con mi perfil</string>
     <string name="restaurante_buscar">Buscar</string>
     <string name="restaurante_luego_persona">Después, elegir con quién quedar</string>
+    <string name="restaurante_encontrados">%1$s locales encontrados</string>
+    <string name="restaurante_no_filtros">No hay restaurantes con estos filtros</string>
+    <string name="restaurante_ampliar_filtros">Prueba a ampliar el presupuesto o quitar algún estilo</string>
+    <string name="restaurante_presupuesto_aprox">%1$s · Presupuesto aproximado: %2$s - %3$s €</string>
+    <string name="restaurante_carta_digital">Carta digital:</string>
+    <string name="restaurante_elegir_local_cita">Elegir este local para la cita</string>
     <string name="restaurante_elegir_local">Elegir este local</string>
 
     <!-- ===================== RecomendacionPlatoScreen.kt ===================== -->
@@ -146,9 +162,30 @@
     <string name="perfil_seccion_restaurantes">RESTAURANTES QUE TE GUSTAN</string>
     <string name="perfil_cerrar_sesion">Cerrar sesión</string>
 
+    <!-- ===================== CrearRestauranteScreen.kt ===================== -->
+    <string name="crear_titulo">Añadir nuevo restaurante</string>
+    <string name="crear_datos_local">Datos del local</string>
+    <string name="crear_nombre_restaurante">Nombre del restaurante</string>
+    <string name="crear_ubicacion">Ubicación o dirección</string>
+    <string name="crear_precio_min">Precio mín (€)</string>
+    <string name="crear_precio_max">Precio máx (€)</string>
+    <string name="crear_estilo">Estilo gastronómico:</string>
+    <string name="crear_carta">Carta de platos</string>
+    <string name="crear_nombre_plato">Nombre del plato</string>
+    <string name="crear_precio_plato">Precio (€)</string>
+    <string name="crear_dietas_plato">Dietas y alérgenos del plato:</string>
+    <string name="crear_guardar_cambios">✓ Guardar cambios</string>
+    <string name="crear_anadir_plato">+ Añadir plato</string>
+    <string name="crear_platos_anadidos">Platos añadidos (%1$s):</string>
+    <string name="crear_editar_plato">Editar plato</string>
+    <string name="crear_guardar_restaurante">Guardar restaurante</string>
+    <string name="crear_precio_euros">%1$s €</string>
+    <string name="crear_error_datos">Por favor, introduce el nombre y la ubicación del restaurante.</string>
+    <string name="crear_error_sin_platos">Añade al menos un plato a la carta del restaurante.</string>
+
     <!-- ===================== model/Preferencias.kt (enums) ===================== -->
     <!-- AdjPersonas -->
-    <string name="adj_persona_fiestero">Le gusta la fiesta</string>
+    <string name="adj_persona_fiestero">Fiestero</string>
     <string name="adj_persona_alto">Alto</string>
     <string name="adj_persona_bajo">Bajo</string>
     <string name="adj_persona_romantico">Romántico</string>
@@ -190,47 +227,5 @@
         <item>Noviembre</item>
         <item>Diciembre</item>
     </string-array>
-
-    <!-- ===================== Añadidas el 02/12: textos que no tenían clave ===================== -->
-    <string name="calendario_hora_pasada">Esa hora ya ha pasado</string>
-    <string name="calendario_error_fecha_pasada">No puedes quedar en una fecha que ya ha pasado</string>
-    <string name="calendario_error_fecha_invalida">Fecha u hora no válidas</string>
-    <string name="calendario_error_plan_duplicado">Ya tienes ese plan guardado</string>
-
-    <!-- Notificaciones -->
-    <string name="notif_confirmacion_titulo">Plan confirmado</string>
-    <string name="notif_recordatorio_titulo">Tienes plan dentro de media hora</string>
-    <string name="notif_recordatorio_mensaje">%1$s te espera en %2$s a las %3$s</string>
-    <string name="notif_volver_titulo">DishMatch</string>
-    <string name="notif_volver_mensaje">¿Ya sabes dónde comes hoy? ¡Vuelve a entrar!</string>
-
-    <!-- Autenticación -->
-    <string name="login_entrando">Entrando…</string>
-    <string name="registro_creando">Creando…</string>
-    <string name="auth_error_sin_sesion">No hay ninguna sesión abierta</string>
-
-    <!-- MapaScreen.kt -->
-    <string name="mapa_chip_2km">&lt; 2 km</string>
-    <string name="mapa_chip_700m">&lt; 700 m</string>
-    <string name="mapa_chip_400m">&lt; 400 m</string>
-
-    <!-- CrearRestauranteScreen.kt -->
-    <string name="crear_titulo">Añadir nuevo restaurante</string>
-    <string name="crear_datos_local">Datos del local</string>
-    <string name="crear_nombre_restaurante">Nombre del restaurante</string>
-    <string name="crear_ubicacion">Ubicación o dirección</string>
-    <string name="crear_precio_min">Precio mín (€)</string>
-    <string name="crear_precio_max">Precio máx (€)</string>
-    <string name="crear_estilo">Estilo gastronómico:</string>
-    <string name="crear_carta">Carta de platos</string>
-    <string name="crear_nombre_plato">Nombre del plato</string>
-    <string name="crear_precio_plato">Precio (€)</string>
-    <string name="crear_dietas_plato">Dietas y alérgenos del plato:</string>
-    <string name="crear_platos_anadidos">Platos añadidos (%1$s):</string>
-    <string name="crear_editar_plato">Editar plato</string>
-    <string name="crear_guardar_restaurante">Guardar restaurante</string>
-    <string name="crear_precio_euros">%1$s €</string>
-    <string name="crear_error_datos">Por favor, introduce el nombre y la ubicación del restaurante.</string>
-    <string name="crear_error_sin_platos">Añade al menos un plato a la carta del restaurante.</string>
 
 </resources>

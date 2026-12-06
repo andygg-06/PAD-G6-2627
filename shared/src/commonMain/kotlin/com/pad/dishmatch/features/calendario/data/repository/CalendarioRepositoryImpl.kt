@@ -54,7 +54,7 @@ class CalendarioRepositoryImpl : CalendarioRepository {
             personaNombre = persona,
             restauranteNombre = restaurante,
             ubicacion = ubicacion,
-            fecha = "${fecha.day} de ${Fechas.nombreDelMes(fecha.numeroDeMes)}",
+//            fecha = "${fecha.day} de ${Fechas.nombreDelMes(fecha.numeroDeMes)}",
             hora = hora,
             diaMes = fecha.day,
             mes = fecha.numeroDeMes,

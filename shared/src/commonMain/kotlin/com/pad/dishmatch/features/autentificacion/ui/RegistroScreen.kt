@@ -15,6 +15,19 @@ import androidx.compose.ui.unit.sp
 import com.pad.dishmatch.features.autentificacion.presentation.AuthAction
 import com.pad.dishmatch.features.autentificacion.presentation.AuthState
 
+import dishmatch.shared.generated.resources.Res
+import dishmatch.shared.generated.resources.auth_correo
+import dishmatch.shared.generated.resources.common_volver
+import dishmatch.shared.generated.resources.registro_boton
+import dishmatch.shared.generated.resources.registro_consentimiento
+import dishmatch.shared.generated.resources.registro_creando
+import dishmatch.shared.generated.resources.registro_nombre
+import dishmatch.shared.generated.resources.registro_password
+import dishmatch.shared.generated.resources.registro_repetir
+import dishmatch.shared.generated.resources.registro_titulo
+
+import org.jetbrains.compose.resources.stringResource
+
 /**
  * Pantalla de registro.
  *
@@ -42,17 +55,17 @@ fun RegistroScreen(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        OutlinedButton(onClick = onVolverLogin) { Text("← Volver") }
-        Text("Crear cuenta", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        OutlinedButton(onClick = onVolverLogin) { Text(stringResource(Res.string.common_volver)) }
+        Text(stringResource(Res.string.registro_titulo), fontSize = 24.sp, fontWeight = FontWeight.Bold)
 
-        OutlinedTextField(nombre, { nombre = it }, label = { Text("Nombre") },
+        OutlinedTextField(nombre, { nombre = it }, label = { Text(stringResource(Res.string.registro_nombre)) },
             singleLine = true, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(email, { email = it }, label = { Text("Correo") },
+        OutlinedTextField(email, { email = it }, label = { Text(stringResource(Res.string.auth_correo)) },
             singleLine = true, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(password, { password = it }, label = { Text("Contraseña (mín. 8)") },
+        OutlinedTextField(password, { password = it }, label = { Text(stringResource(Res.string.registro_password)) },
             singleLine = true, visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(repetir, { repetir = it }, label = { Text("Repite la contraseña") },
+        OutlinedTextField(repetir, { repetir = it }, label = { Text(stringResource(Res.string.registro_repetir)) },
             singleLine = true, visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth())
 
@@ -62,10 +75,7 @@ fun RegistroScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Checkbox(checked = consentimiento, onCheckedChange = { consentimiento = it })
-            Text(
-                "Acepto expresamente que DishMatch guarde mis datos de dieta y alergias " +
-                        "para recomendarme restaurantes y personas compatibles. Es opcional y " +
-                        "puedo retirarlo cuando quiera.",
+            Text(stringResource(Res.string.registro_consentimiento),
                 fontSize = 13.sp
             )
         }
@@ -77,7 +87,7 @@ fun RegistroScreen(
         Button(
             onClick = {
                 if (password != repetir) {
-                    errorDelFormulario = "Las contraseñas no coinciden"
+                    errorDelFormulario = "Las contraseñas no coinciden" // cambiar a stringResources
                 } else {
                     errorDelFormulario = null
                     onAction(
@@ -93,7 +103,7 @@ fun RegistroScreen(
             enabled = !state.cargando,
             modifier = Modifier.fillMaxWidth().height(50.dp)
         ) {
-            Text(if (state.cargando) "Creando…" else "Crear cuenta")
+            Text(if (state.cargando) stringResource(Res.string.registro_creando) else stringResource(Res.string.registro_boton))
         }
     }
 }

@@ -48,6 +48,31 @@ import com.pad.dishmatch.features.calendario.presentation.CalendarioAction
 import com.pad.dishmatch.features.calendario.presentation.CalendarioState
 import com.pad.dishmatch.features.calendario.presentation.CalendarioViewModel
 
+import dishmatch.shared.generated.resources.Res
+import dishmatch.shared.generated.resources.calendario_cancelar_cita
+import dishmatch.shared.generated.resources.calendario_cena
+import dishmatch.shared.generated.resources.calendario_cita_con
+import dishmatch.shared.generated.resources.calendario_cita_con_simple
+import dishmatch.shared.generated.resources.calendario_comida
+import dishmatch.shared.generated.resources.calendario_cuando
+import dishmatch.shared.generated.resources.calendario_destacadas
+import dishmatch.shared.generated.resources.calendario_dia_flecha
+import dishmatch.shared.generated.resources.calendario_donde
+import dishmatch.shared.generated.resources.calendario_elige_dia
+import dishmatch.shared.generated.resources.calendario_elige_dia_desc
+import dishmatch.shared.generated.resources.calendario_fecha
+import dishmatch.shared.generated.resources.calendario_guardar_dia
+import dishmatch.shared.generated.resources.calendario_hora_pasada
+import dishmatch.shared.generated.resources.calendario_mes
+import dishmatch.shared.generated.resources.calendario_sin_citas
+import dishmatch.shared.generated.resources.calendario_titulo
+import dishmatch.shared.generated.resources.calendario_todas
+import dishmatch.shared.generated.resources.common_volver
+import dishmatch.shared.generated.resources.meses
+
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.stringArrayResource
+
 // ---------------- Helpers de Calendario puro (Multiplataforma sin dependencias) ----------------
 
 private fun esBisiesto(anio: Int): Boolean =
@@ -98,6 +123,7 @@ fun CalendarioScreen(
     textoPlanPendiente: String? = null,
     onGuardarPlan: (dia: Int, mes: Int, anio: Int, hora: String) -> Unit = { _, _, _, _ -> }
 ) {
+    val meses = stringArrayResource(Res.array.meses)
     var hora by remember { mutableStateOf("21:00") }
 
     // Fecha real del dispositivo. Antes eran tres números fijos, así que la
@@ -115,11 +141,11 @@ fun CalendarioScreen(
                     .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp)
             ) {
                 OutlinedButton(onClick = onVolverClick) {
-                    Text("← Volver")
+                    Text(stringResource(Res.string.common_volver))
                 }
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
-                    text = "Tu calendario de citas",
+                    text = stringResource(Res.string.calendario_titulo),
                     fontWeight = FontWeight.Bold,
                     fontSize = 24.sp
                 )
@@ -147,7 +173,7 @@ fun CalendarioScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Text(
-                                text = "ELIGE EL DÍA Y LA HORA",
+                                text = stringResource(Res.string.calendario_elige_dia),
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -159,7 +185,7 @@ fun CalendarioScreen(
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                             Text(
-                                text = "Toca un día futuro en el calendario y selecciona la hora.",
+                                text = stringResource(Res.string.calendario_elige_dia_desc),
                                 fontSize = 13.sp,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
@@ -167,12 +193,12 @@ fun CalendarioScreen(
                                 FilterChip(
                                     selected = hora == "14:00",
                                     onClick = { hora = "14:00" },
-                                    label = { Text("Comida · 14:00") }
+                                    label = { Text(stringResource(Res.string.calendario_comida)) }
                                 )
                                 FilterChip(
                                     selected = hora == "21:00",
                                     onClick = { hora = "21:00" },
-                                    label = { Text("Cena · 21:00") }
+                                    label = { Text(stringResource(Res.string.calendario_cena)) }
                                 )
                             }
                             // El mismo criterio que aplica el caso de uso al
@@ -192,8 +218,8 @@ fun CalendarioScreen(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
-                                    if (citaEnElPasado) "Esa hora ya ha pasado"
-                                    else "Guardar el día ${state.diaSeleccionado} a las $hora"
+                                    if (citaEnElPasado) stringResource(Res.string.calendario_hora_pasada)
+                                    else stringResource(Res.string.calendario_guardar_dia, state.diaSeleccionado, hora)
                                 )
                             }
 
@@ -234,7 +260,11 @@ fun CalendarioScreen(
                             }
 
                             Text(
-                                text = "${Fechas.nombreDelMes(state.mesVisualizado).uppercase()} ${state.anioVisualizado}",
+                                text = stringResource(
+                                    Res.string.calendario_mes,
+                                    meses[state.mesVisualizado - 1].uppercase(),
+                                    state.anioVisualizado
+                                ),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 16.sp
                             )
@@ -346,7 +376,7 @@ fun CalendarioScreen(
             // Citas destacadas
             item {
                 Text(
-                    text = "CITAS DESTACADAS (DÍA ${state.diaSeleccionado})",
+                    text = stringResource(Res.string.calendario_destacadas,state.diaSeleccionado),
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp
                 )
@@ -359,7 +389,7 @@ fun CalendarioScreen(
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                     ) {
                         Text(
-                            text = "No tienes citas programadas para el día ${state.diaSeleccionado}.\n¡Selecciona un día en el calendario para ver o agendar tus quedadas!",
+                            text = stringResource(Res.string.calendario_sin_citas, state.diaSeleccionado),
                             modifier = Modifier.padding(16.dp),
                             color = Color.Gray,
                             textAlign = TextAlign.Center
@@ -368,6 +398,7 @@ fun CalendarioScreen(
                 }
             } else {
                 items(state.citasDelDia, key = { it.id }) { cita ->
+                    val fechaCita = stringResource(Res.string.calendario_fecha, cita.diaMes, meses[cita.mes - 1])
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
@@ -379,7 +410,7 @@ fun CalendarioScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "CITA CON: ${cita.personaNombre.uppercase()}",
+                                    text = stringResource(Res.string.calendario_cita_con, cita.personaNombre.uppercase()),
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary,
                                     fontSize = 15.sp
@@ -392,7 +423,7 @@ fun CalendarioScreen(
 
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "📍 DONDE: ${cita.restauranteNombre}",
+                                text = stringResource(Res.string.calendario_donde, cita.restauranteNombre),
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
@@ -403,7 +434,7 @@ fun CalendarioScreen(
 
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "🕒 CUANDO: ${cita.fecha}, a las ${cita.hora}h",
+                                text = stringResource(Res.string.calendario_cuando, fechaCita, cita.hora),
                                 fontSize = 14.sp
                             )
 
@@ -415,7 +446,9 @@ fun CalendarioScreen(
                                 OutlinedButton(
                                     onClick = { onAction(CalendarioAction.CancelarCita(cita.id)) }
                                 ) {
-                                    Text("Cancelar cita", color = MaterialTheme.colorScheme.error)
+                                    Text(
+                                        text = stringResource(Res.string.calendario_cancelar_cita),
+                                        color = MaterialTheme.colorScheme.error)
                                 }
                             }
                         }
@@ -427,7 +460,7 @@ fun CalendarioScreen(
             item {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "TODAS TUS PRÓXIMAS CITAS",
+                    text = stringResource(Res.string.calendario_todas),
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp,
                     color = Color.Gray
@@ -435,6 +468,12 @@ fun CalendarioScreen(
             }
 
             items(state.todasLasCitas, key = { "todas_${it.id}" }) { cita ->
+                val fechaCita = stringResource(
+                    Res.string.calendario_fecha,
+                    cita.diaMes,
+                    meses[cita.mes - 1]
+                )
+
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -446,10 +485,10 @@ fun CalendarioScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text(text = "Cita con ${cita.personaNombre}", fontWeight = FontWeight.SemiBold)
-                        Text(text = "${cita.restauranteNombre} • ${cita.fecha}", fontSize = 12.sp, color = Color.Gray)
+                        Text(text = stringResource(Res.string.calendario_cita_con_simple, cita.personaNombre), fontWeight = FontWeight.SemiBold)
+                        Text(text = "${cita.restauranteNombre} • $fechaCita", fontSize = 12.sp, color = Color.Gray)
                     }
-                    Text(text = "Día ${cita.diaMes} →", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    Text(text = stringResource(Res.string.calendario_dia_flecha, cita.diaMes), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 }
             }
 

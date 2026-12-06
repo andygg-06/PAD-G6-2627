@@ -35,6 +35,23 @@ import com.pad.dishmatch.model.AdjPlato
 import com.pad.dishmatch.model.AdjRestaurante
 import com.pad.dishmatch.model.Perfil
 
+import dishmatch.shared.generated.resources.Res
+import dishmatch.shared.generated.resources.common_cancelar
+import dishmatch.shared.generated.resources.common_guardar
+import dishmatch.shared.generated.resources.common_volver
+import dishmatch.shared.generated.resources.perfil_biografia
+import dishmatch.shared.generated.resources.perfil_biografia_hint
+import dishmatch.shared.generated.resources.perfil_cerrar_sesion
+import dishmatch.shared.generated.resources.perfil_nombre
+import dishmatch.shared.generated.resources.perfil_seccion_basicos
+import dishmatch.shared.generated.resources.perfil_seccion_buscas
+import dishmatch.shared.generated.resources.perfil_seccion_dieta
+import dishmatch.shared.generated.resources.perfil_seccion_eres
+import dishmatch.shared.generated.resources.perfil_seccion_restaurantes
+import dishmatch.shared.generated.resources.perfil_subtitulo
+import dishmatch.shared.generated.resources.perfil_titulo
+import org.jetbrains.compose.resources.stringResource
+
 private const val MAX_BIO = 200
 
 @Composable
@@ -61,22 +78,22 @@ fun PerfilScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         OutlinedButton(onClick = onVolverClick) {
-            Text("← Volver")
+            Text(stringResource(Res.string.common_volver))
         }
 
         Text(
-            text = "Tu perfil",
+            text = stringResource(Res.string.perfil_titulo),
             fontWeight = FontWeight.Bold,
             fontSize = 24.sp
         )
 
         Text(
-            text = "Esto es lo que usamos para recomendarte sitios y personas.",
+            text = stringResource(Res.string.perfil_subtitulo),
             fontSize = 13.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        TituloSeccion("DATOS BÁSICOS")
+        TituloSeccion(stringResource(Res.string.perfil_seccion_basicos))
 
         OutlinedTextField(
             //se actualiza con copy creando nuevo perfil
@@ -100,7 +117,7 @@ fun PerfilScreen(
             modifier = Modifier.fillMaxWidth()
         )
 
-        Seccion("DIETA Y ALERGIAS") {
+        Seccion(stringResource(Res.string.perfil_seccion_dieta)) {
             for (opcion in AdjPlato.entries) {
                 FilaOpcion(opcion.adj, opcion in borrador.dieta) { marcada ->
                     borrador = borrador.copy(
@@ -110,7 +127,7 @@ fun PerfilScreen(
             }
         }
 
-        Seccion("CÓMO ERES") {
+        Seccion(stringResource(Res.string.perfil_seccion_eres)) {
             for (opcion in AdjPersonas.entries) {
                 FilaOpcion(opcion.adj, opcion in borrador.personalidad) { marcada ->
                     borrador = borrador.copy(
@@ -120,7 +137,7 @@ fun PerfilScreen(
             }
         }
 
-        Seccion("A QUIÉN BUSCAS") {
+        Seccion(stringResource(Res.string.perfil_seccion_buscas)) {
             for (opcion in AdjPersonas.entries) {
                 FilaOpcion(opcion.adj, opcion in borrador.busco) { marcada ->
                     borrador = borrador.copy(
@@ -130,7 +147,7 @@ fun PerfilScreen(
             }
         }
 
-        Seccion("RESTAURANTES QUE TE GUSTAN") {
+        Seccion(stringResource(Res.string.perfil_seccion_restaurantes)) {
             for (opcion in AdjRestaurante.entries) {
                 FilaOpcion(opcion.adj, opcion in borrador.estilosRestaurante) { marcada ->
                     borrador = borrador.copy(
@@ -150,14 +167,14 @@ fun PerfilScreen(
                 .fillMaxWidth()
                 .height(50.dp)
         ) {
-            Text("Guardar")
+            Text(stringResource(Res.string.common_guardar))
         }
 
         TextButton(
             onClick = onVolverClick,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Cancelar")
+            Text(stringResource(Res.string.common_cancelar))
         }
 
         HorizontalDivider()
@@ -167,7 +184,7 @@ fun PerfilScreen(
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(
-                text = "Cerrar sesión",
+                text = stringResource(Res.string.perfil_cerrar_sesion),
                 color = MaterialTheme.colorScheme.error
             )
         }

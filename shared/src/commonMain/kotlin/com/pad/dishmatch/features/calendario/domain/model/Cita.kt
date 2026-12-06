@@ -12,7 +12,7 @@ data class Cita(
     val personaNombre: String,
     val restauranteNombre: String,
     val ubicacion: String,
-    val fecha: String,
+//    val fecha: String,
     val hora: String,
     val diaMes: Int,
     val mes: Int,

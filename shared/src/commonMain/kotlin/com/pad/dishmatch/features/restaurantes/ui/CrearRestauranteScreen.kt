@@ -35,6 +35,27 @@ import com.pad.dishmatch.model.AdjRestaurante
 import com.pad.dishmatch.model.Plato
 import com.pad.dishmatch.model.Restaurante
 
+import dishmatch.shared.generated.resources.Res
+import dishmatch.shared.generated.resources.common_cancelar
+import dishmatch.shared.generated.resources.common_volver
+import dishmatch.shared.generated.resources.crear_anadir_plato
+import dishmatch.shared.generated.resources.crear_carta
+import dishmatch.shared.generated.resources.crear_datos_local
+import dishmatch.shared.generated.resources.crear_dietas_plato
+import dishmatch.shared.generated.resources.crear_editar_plato
+import dishmatch.shared.generated.resources.crear_estilo
+import dishmatch.shared.generated.resources.crear_guardar_cambios
+import dishmatch.shared.generated.resources.crear_guardar_restaurante
+import dishmatch.shared.generated.resources.crear_nombre_plato
+import dishmatch.shared.generated.resources.crear_nombre_restaurante
+import dishmatch.shared.generated.resources.crear_platos_anadidos
+import dishmatch.shared.generated.resources.crear_precio_max
+import dishmatch.shared.generated.resources.crear_precio_min
+import dishmatch.shared.generated.resources.crear_precio_plato
+import dishmatch.shared.generated.resources.crear_titulo
+import dishmatch.shared.generated.resources.crear_ubicacion
+import org.jetbrains.compose.resources.stringResource
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CrearRestauranteScreen(
@@ -64,11 +85,11 @@ fun CrearRestauranteScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         OutlinedButton(onClick = onVolverClick) {
-            Text("← Volver")
+            Text(stringResource(Res.string.common_volver))
         }
 
         Text(
-            text = "Añadir nuevo restaurante",
+            text = stringResource(Res.string.crear_titulo),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold
         )
@@ -82,7 +103,7 @@ fun CrearRestauranteScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "Datos del local",
+                    text = stringResource(Res.string.crear_datos_local),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -90,7 +111,7 @@ fun CrearRestauranteScreen(
                 OutlinedTextField(
                     value = nombre,
                     onValueChange = { nombre = it; mensajeError = null },
-                    label = { Text("Nombre del restaurante") },
+                    label = { Text(stringResource(Res.string.crear_nombre_restaurante)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -98,7 +119,7 @@ fun CrearRestauranteScreen(
                 OutlinedTextField(
                     value = ubicacion,
                     onValueChange = { ubicacion = it; mensajeError = null },
-                    label = { Text("Ubicación o dirección") },
+                    label = { Text(stringResource(Res.string.crear_ubicacion)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -110,7 +131,7 @@ fun CrearRestauranteScreen(
                     OutlinedTextField(
                         value = precioMin,
                         onValueChange = { precioMin = it },
-                        label = { Text("Precio mín (€)") },
+                        label = { Text(stringResource(Res.string.crear_precio_min)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
@@ -118,7 +139,7 @@ fun CrearRestauranteScreen(
                     OutlinedTextField(
                         value = precioMax,
                         onValueChange = { precioMax = it },
-                        label = { Text("Precio máx (€)") },
+                        label = { Text(stringResource(Res.string.crear_precio_max)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
@@ -126,7 +147,7 @@ fun CrearRestauranteScreen(
                 }
 
                 Text(
-                    text = "Estilo gastronómico:",
+                    text = stringResource(Res.string.crear_estilo),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -146,7 +167,7 @@ fun CrearRestauranteScreen(
                                     estilosSeleccionados + estilo
                                 }
                             },
-                            label = { Text(estilo.adj) }
+                            label = { Text(stringResource(estilo.adj)) }
                         )
                     }
                 }
@@ -161,7 +182,7 @@ fun CrearRestauranteScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = if (indiceEnEdicion != null) "Editar plato" else "Carta de platos",
+                    text = if (indiceEnEdicion != null) stringResource(Res.string.crear_editar_plato) else stringResource(Res.string.crear_carta),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = if (indiceEnEdicion != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
@@ -174,14 +195,14 @@ fun CrearRestauranteScreen(
                     OutlinedTextField(
                         value = nombrePlato,
                         onValueChange = { nombrePlato = it },
-                        label = { Text("Nombre del plato") },
+                        label = { Text(stringResource(Res.string.crear_nombre_plato)) },
                         singleLine = true,
                         modifier = Modifier.weight(2f)
                     )
                     OutlinedTextField(
                         value = precioPlato,
                         onValueChange = { precioPlato = it },
-                        label = { Text("Precio (€)") },
+                        label = { Text(stringResource(Res.string.crear_precio_plato)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
@@ -189,7 +210,7 @@ fun CrearRestauranteScreen(
                 }
 
                 Text(
-                    text = "Dietas y alérgenos del plato:",
+                    text = stringResource(Res.string.crear_dietas_plato),
                     style = MaterialTheme.typography.bodySmall
                 )
 
@@ -208,7 +229,7 @@ fun CrearRestauranteScreen(
                                     etiquetasPlato + etiqueta
                                 }
                             },
-                            label = { Text(etiqueta.adj) }
+                            label = { Text(stringResource(etiqueta.adj)) }
                         )
                     }
                 }
@@ -242,7 +263,7 @@ fun CrearRestauranteScreen(
                         },
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text(if (indiceEnEdicion != null) "✓ Guardar cambios" else "+ Añadir plato")
+                        Text(if (indiceEnEdicion != null) stringResource(Res.string.crear_guardar_cambios) else stringResource(Res.string.crear_anadir_plato))
                     }
 
                     if (indiceEnEdicion != null) {
@@ -252,14 +273,14 @@ fun CrearRestauranteScreen(
                             precioPlato = ""
                             etiquetasPlato = emptySet()
                         }) {
-                            Text("Cancelar")
+                            Text(stringResource(Res.string.common_cancelar))
                         }
                     }
                 }
 
                 if (cartaPlatos.isNotEmpty()) {
                     Text(
-                        text = "Platos añadidos (${cartaPlatos.size}):",
+                        text = stringResource(Res.string.crear_platos_anadidos,cartaPlatos.size),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -276,7 +297,7 @@ fun CrearRestauranteScreen(
                                 Text(plato.nom, fontWeight = FontWeight.Medium)
                                 if (plato.tipo.isNotEmpty()) {
                                     Text(
-                                        text = plato.tipo.joinToString { it.adj },
+                                        text = plato.tipo.map {stringResource(it.adj) }.joinToString(),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -344,7 +365,7 @@ fun CrearRestauranteScreen(
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Guardar restaurante")
+            Text(stringResource(Res.string.crear_guardar_restaurante))
         }
     }
 }

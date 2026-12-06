@@ -30,6 +30,19 @@ import com.pad.dishmatch.features.restaurantes.presentation.RecomendacionPlatoVi
 import com.pad.dishmatch.model.Perfil
 import com.pad.dishmatch.model.Restaurante
 
+import dishmatch.shared.generated.resources.Res
+import dishmatch.shared.generated.resources.common_volver
+import dishmatch.shared.generated.resources.reco_acompanante
+import dishmatch.shared.generated.resources.reco_apto
+import dishmatch.shared.generated.resources.reco_confirmar
+import dishmatch.shared.generated.resources.reco_destacado
+import dishmatch.shared.generated.resources.reco_otros
+import dishmatch.shared.generated.resources.reco_plato_sugerido
+import dishmatch.shared.generated.resources.reco_restaurante
+import dishmatch.shared.generated.resources.reco_titulo
+
+import org.jetbrains.compose.resources.stringResource
+
 /** Conecta el ViewModel con la pantalla pura. */
 @Composable
 fun RecomendacionPlatoScreenRoot(
@@ -68,11 +81,11 @@ fun RecomendacionPlatoScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         OutlinedButton(onClick = onVolverClick) {
-            Text("← Volver")
+            Text(stringResource(Res.string.common_volver))
         }
 
         Text(
-            text = "Tu plato recomendado",
+            text = stringResource(Res.string.reco_titulo),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold
         )
@@ -88,13 +101,13 @@ fun RecomendacionPlatoScreen(
             ) {
                 state.restaurante?.let { local ->
                     Text(
-                        text = "📍 Restaurante: ${local.nom} (${local.ubicacion})",
+                        text = stringResource(Res.string.reco_restaurante, local.nom, local.ubicacion),
                         fontWeight = FontWeight.SemiBold
                     )
                 }
                 state.persona?.let { acompanante ->
                     Text(
-                        text = "👤 Acompañante: ${acompanante.nombre}",
+                        text = stringResource(Res.string.reco_acompanante, acompanante.nombre),
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -116,7 +129,7 @@ fun RecomendacionPlatoScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = "⭐ Plato sugerido para ti:",
+                        text = stringResource(Res.string.reco_plato_sugerido),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -138,7 +151,7 @@ fun RecomendacionPlatoScreen(
                         for (etiqueta in recomendado.tipo) {
                             SuggestionChip(
                                 onClick = { },
-                                label = { Text(etiqueta.adj) }
+                                label = { Text(stringResource(etiqueta.adj)) }
                             )
                         }
                     }
@@ -146,13 +159,16 @@ fun RecomendacionPlatoScreen(
                     // El porqué de la recomendación, calculado sobre el perfil
                     if (state.motivos.isNotEmpty()) {
                         Text(
-                            text = "Apto para tus preferencias: " + state.motivos.joinToString(),
+                            text = stringResource(
+                                Res.string.reco_apto,
+                                state.motivos.map { stringResource(it.adj) }.joinToString()
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium
                         )
                     } else {
                         Text(
-                            text = "Plato destacado de la carta del restaurante.",
+                            text = stringResource(Res.string.reco_destacado),
                             style = MaterialTheme.typography.bodyMedium
                         )
                     }
@@ -162,7 +178,7 @@ fun RecomendacionPlatoScreen(
 
         if (state.otrosPlatos.isNotEmpty()) {
             Text(
-                text = "Otros platos disponibles en la carta:",
+                text = stringResource(Res.string.reco_otros),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold
             )
@@ -179,7 +195,7 @@ fun RecomendacionPlatoScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(plato.nom, fontWeight = FontWeight.SemiBold)
                             Text(
-                                text = plato.tipo.joinToString { it.adj },
+                                text = plato.tipo.map{ stringResource(it.adj) }.joinToString(),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -196,7 +212,7 @@ fun RecomendacionPlatoScreen(
             onClick = onConfirmarPlan,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Confirmar plan")
+            Text(stringResource(Res.string.reco_confirmar))
         }
     }
 }

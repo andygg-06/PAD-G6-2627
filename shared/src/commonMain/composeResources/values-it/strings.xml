@@ -10,6 +10,11 @@
     <!-- ===================== App.kt ===================== -->
     <string name="notif_plan_titulo">Hai un appuntamento</string>
     <string name="notif_plan_mensaje">Hai appuntamento con %1$s da %2$s il giorno %3$s alle %4$s</string>
+    <string name="notif_confirmacion_titulo">Appuntamento confermato</string>
+    <string name="notif_recordatorio_titulo">Hai un appuntamento fra mezz\'ora</string>
+    <string name="notif_recordatorio_mensaje">%1$s ti aspetta da %2$s alle %3$s</string>
+    <string name="notif_volver_titulo">DishMatch</string>
+    <string name="notif_volver_mensaje">Sai già dove mangi oggi? Torna a dare un\'occhiata!</string>
     <string name="app_plan_pendiente">Il tuo appuntamento con %1$s da %2$s</string>
 
     <!-- ===================== LoginScreen.kt ===================== -->
@@ -17,6 +22,7 @@
     <string name="auth_password">Password</string>
     <string name="login_titulo">Accedi</string>
     <string name="login_entrar">Entra</string>
+    <string name="login_entrando">Accesso in corso…</string>
     <string name="login_ir_registro">Non hai un account? Registrati</string>
 
     <!-- ===================== RegistroScreen.kt ===================== -->
@@ -29,6 +35,7 @@
         consigliarmi ristoranti e persone compatibili. È facoltativo e posso ritirarlo quando voglio.
     </string>
     <string name="registro_boton">Crea account</string>
+    <string name="registro_creando">Creazione in corso…</string>
 
     <!-- ===================== Errores de autenticación (Cuenta.kt / AuthRepositoryImpl.kt) ===================== -->
     <string name="auth_error_correo_invalido">Email non valida</string>
@@ -37,9 +44,14 @@
     <string name="auth_error_credenciales">Email o password non corretti</string>
     <string name="auth_error_nombre_vacio">Scrivi il tuo nome</string>
     <string name="auth_error_passwords_distintas">Le password non coincidono</string>
+    <string name="auth_error_sin_sesion">Nessuna sessione aperta</string>
 
     <!-- ===================== PaginaPrincipal.kt ===================== -->
     <string name="home_mi_perfil">Il mio profilo</string>
+    <string name="home_proximo_plan">IL TUO PROSSIMO PIANO</string>
+    <string name="home_cita_fecha">Giorno %1$s alle %2$s</string>
+    <string name="home_cita_con">Con %1$s in %2$s</string>
+    <string name="home_ver">Visualizza →</string>
     <string name="home_titulo">Con chi mangi oggi?</string>
     <string name="home_conocer_titulo">Conosci qualcuno</string>
     <string name="home_conocer_desc">Persone con i tuoi stessi gusti, vicino a te</string>
@@ -55,7 +67,7 @@
     <string name="ajustes_seccion_apariencia">ASPETTO E PERSONALIZZAZIONE</string>
     <string name="ajustes_modo_oscuro">Modalità scura</string>
     <string name="ajustes_modo_oscuro_desc">Interfaccia personalizzabile (Carta di design)</string>
-    <string name="ajustes_idioma">Lingua (Mr. Worldwide)</string>
+    <string name="ajustes_idioma">Lingua</string>
     <string name="ajustes_idioma_desc">Lingua dell\'applicazione</string>
     <string name="ajustes_seccion_notificaciones">NOTIFICHE</string>
     <string name="ajustes_notif_matches">Notifiche dei match</string>
@@ -80,15 +92,6 @@
     <string name="calendario_cena">Cena · 21:00</string>
     <string name="calendario_guardar_dia">Salva il giorno %1$s alle %2$s</string>
     <string name="calendario_mes">%1$s %2$s</string>
-    <string-array name="calendario_dias_semana">
-        <item>L</item>
-        <item>M</item>
-        <item>M</item>
-        <item>G</item>
-        <item>V</item>
-        <item>S</item>
-        <item>D</item>
-    </string-array>
     <string name="calendario_destacadas">APPUNTAMENTI IN EVIDENZA (GIORNO %1$s)</string>
     <string name="calendario_sin_citas">Non hai appuntamenti per il giorno %1$s.\nSeleziona un giorno nel calendario per vedere o fissare i tuoi incontri!</string>
     <string name="calendario_cita_con">APPUNTAMENTO CON: %1$s</string>
@@ -100,6 +103,10 @@
     <string name="calendario_todas">TUTTI I TUOI PROSSIMI APPUNTAMENTI</string>
     <string name="calendario_cita_con_simple">Appuntamento con %1$s</string>
     <string name="calendario_dia_flecha">Giorno %1$s →</string>
+    <string name="calendario_hora_pasada">Quell\'ora è già passata</string>
+    <string name="calendario_error_fecha_pasada">Non puoi fissare un appuntamento in una data già passata</string>
+    <string name="calendario_error_fecha_invalida">Data oppure ora non valide</string>
+    <string name="calendario_error_plan_duplicado">Hai già salvato questo appuntamento</string>
 
     <!-- ===================== ConocerScreen.kt ===================== -->
     <string name="conocer_cita_en">Appuntamento da %1$s: persone compatibili</string>
@@ -117,10 +124,19 @@
     <string name="conocer_quedar">🍽️Usciamo!</string>
 
     <!-- ===================== RestaurantesScreen.kt ===================== -->
+    <string name="restaurante_anadir_local">+ aggiungi posizione</string>
     <string name="restaurante_quedada_con">Incontro con %1$s: ristoranti consigliati</string>
+    <string name="restaurante_rango_precio">Fascia di prezzo:</string>
+    <string name="restaurante_estilo_comida">Stili alimentari:</string>
     <string name="restaurante_solo_aptos">Solo quelli adatti al mio profilo</string>
     <string name="restaurante_buscar">Cerca</string>
     <string name="restaurante_luego_persona">Dopo, scegli con chi uscire</string>
+    <string name="restaurante_encontrados">%1$s luoghi trovati</string>
+    <string name="restaurante_no_filtros">Non ci sono ristoranti con questi filtri</string>
+    <string name="restaurante_ampliar_filtros">Prova ad aumentare il budget o a rimuovere uno stile.</string>
+    <string name="restaurante_presupuesto_aprox">%1$s · Budget approssimativo: %2$s - %3$s €</string>
+    <string name="restaurante_carta_digital">Menu digitale:</string>
+    <string name="restaurante_elegir_local_cita">Scegliere questo locale per l'appuntamento</string>
     <string name="restaurante_elegir_local">Scegli questo locale</string>
 
     <!-- ===================== RecomendacionPlatoScreen.kt ===================== -->
@@ -145,6 +161,27 @@
     <string name="perfil_seccion_buscas">CHI CERCHI</string>
     <string name="perfil_seccion_restaurantes">RISTORANTI CHE TI PIACCIONO</string>
     <string name="perfil_cerrar_sesion">Esci</string>
+
+    <!-- ===================== CrearRestauranteScreen.kt ===================== -->
+    <string name="crear_titulo">Aggiungi un nuovo ristorante</string>
+    <string name="crear_datos_local">Dati del locale</string>
+    <string name="crear_nombre_restaurante">Nome del ristorante</string>
+    <string name="crear_ubicacion">Posizione o indirizzo</string>
+    <string name="crear_precio_min">Prezzo min (€)</string>
+    <string name="crear_precio_max">Prezzo max (€)</string>
+    <string name="crear_estilo">Stile gastronomico:</string>
+    <string name="crear_carta">Menù</string>
+    <string name="crear_nombre_plato">Nome del piatto</string>
+    <string name="crear_precio_plato">Prezzo (€)</string>
+    <string name="crear_dietas_plato">Diete e allergeni del piatto:</string>
+    <string name="crear_guardar_cambios">✓ Salva modifiche</string>
+    <string name="crear_anadir_plato">+ Aggiungi piatto</string>
+    <string name="crear_platos_anadidos">Piatti aggiunti (%1$s):</string>
+    <string name="crear_editar_plato">Modifica piatto</string>
+    <string name="crear_guardar_restaurante">Salva ristorante</string>
+    <string name="crear_precio_euros">%1$s €</string>
+    <string name="crear_error_datos">Inserisci il nome e la posizione del ristorante.</string>
+    <string name="crear_error_sin_platos">Aggiungi almeno un piatto al menù del ristorante.</string>
 
     <!-- ===================== model/Preferencias.kt (enums) ===================== -->
     <!-- AdjPersonas -->
@@ -190,47 +227,5 @@
         <item>Novembre</item>
         <item>Dicembre</item>
     </string-array>
-
-    <!-- ===================== Añadidas el 02/12: textos que no tenían clave ===================== -->
-    <string name="calendario_hora_pasada">Quell\'ora è già passata</string>
-    <string name="calendario_error_fecha_pasada">Non puoi fissare un appuntamento in una data già passata</string>
-    <string name="calendario_error_fecha_invalida">Data oppure ora non valide</string>
-    <string name="calendario_error_plan_duplicado">Hai già salvato questo appuntamento</string>
-
-    <!-- Notificaciones -->
-    <string name="notif_confirmacion_titulo">Appuntamento confermato</string>
-    <string name="notif_recordatorio_titulo">Hai un appuntamento fra mezz\'ora</string>
-    <string name="notif_recordatorio_mensaje">%1$s ti aspetta da %2$s alle %3$s</string>
-    <string name="notif_volver_titulo">DishMatch</string>
-    <string name="notif_volver_mensaje">Sai già dove mangi oggi? Torna a dare un\'occhiata!</string>
-
-    <!-- Autenticación -->
-    <string name="login_entrando">Accesso in corso…</string>
-    <string name="registro_creando">Creazione in corso…</string>
-    <string name="auth_error_sin_sesion">Nessuna sessione aperta</string>
-
-    <!-- MapaScreen.kt -->
-    <string name="mapa_chip_2km">&lt; 2 km</string>
-    <string name="mapa_chip_700m">&lt; 700 m</string>
-    <string name="mapa_chip_400m">&lt; 400 m</string>
-
-    <!-- CrearRestauranteScreen.kt -->
-    <string name="crear_titulo">Aggiungi un nuovo ristorante</string>
-    <string name="crear_datos_local">Dati del locale</string>
-    <string name="crear_nombre_restaurante">Nome del ristorante</string>
-    <string name="crear_ubicacion">Posizione o indirizzo</string>
-    <string name="crear_precio_min">Prezzo min (€)</string>
-    <string name="crear_precio_max">Prezzo max (€)</string>
-    <string name="crear_estilo">Stile gastronomico:</string>
-    <string name="crear_carta">Menù</string>
-    <string name="crear_nombre_plato">Nome del piatto</string>
-    <string name="crear_precio_plato">Prezzo (€)</string>
-    <string name="crear_dietas_plato">Diete e allergeni del piatto:</string>
-    <string name="crear_platos_anadidos">Piatti aggiunti (%1$s):</string>
-    <string name="crear_editar_plato">Modifica piatto</string>
-    <string name="crear_guardar_restaurante">Salva ristorante</string>
-    <string name="crear_precio_euros">%1$s €</string>
-    <string name="crear_error_datos">Inserisci il nome e la posizione del ristorante.</string>
-    <string name="crear_error_sin_platos">Aggiungi almeno un piatto al menù del ristorante.</string>
 
 </resources>

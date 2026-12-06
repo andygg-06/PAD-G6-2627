@@ -33,6 +33,24 @@ import com.pad.dishmatch.model.AdjPlato
 import com.pad.dishmatch.model.Perfil
 import com.pad.dishmatch.model.Restaurante
 
+import dishmatch.shared.generated.resources.Res
+import dishmatch.shared.generated.resources.common_volver
+import dishmatch.shared.generated.resources.conocer_aceptar_cita
+import dishmatch.shared.generated.resources.conocer_cita_en
+import dishmatch.shared.generated.resources.conocer_coincidencias
+import dishmatch.shared.generated.resources.conocer_dieta
+import dishmatch.shared.generated.resources.conocer_filtrar_dieta
+import dishmatch.shared.generated.resources.conocer_filtrar_personalidad
+import dishmatch.shared.generated.resources.conocer_nombre_edad
+import dishmatch.shared.generated.resources.conocer_pasar
+import dishmatch.shared.generated.resources.conocer_personalidad
+import dishmatch.shared.generated.resources.conocer_quedar
+import dishmatch.shared.generated.resources.conocer_todos_vistos
+import dishmatch.shared.generated.resources.conocer_usar_perfil
+import dishmatch.shared.generated.resources.conocer_volver_a_ver
+
+import org.jetbrains.compose.resources.stringResource
+
 /**
  * Conecta el ViewModel con la pantalla pura.
  *
@@ -87,10 +105,10 @@ fun ConocerScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        OutlinedButton(onClick = onVolverClick) { Text("← Volver") }
+        OutlinedButton(onClick = onVolverClick) { Text(stringResource(Res.string.common_volver)) }
 
         if (restaurante != null) {
-            Text("Cita en ${restaurante.nom}: personas que encajan")
+            Text(stringResource(Res.string.conocer_cita_en, restaurante.nom))
         }
 
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -98,12 +116,12 @@ fun ConocerScreen(
                 checked = state.usarPerfil,
                 onCheckedChange = { onAction(ConocerAction.CambiarUsarPerfil(it)) }
             )
-            Text("Usar los gustos de mi perfil")
+            Text(stringResource(Res.string.conocer_usar_perfil))
         }
 
         // Con los gustos del perfil activos, los filtros manuales sobran
         if (!state.usarPerfil) {
-            Text("Filtrar por dieta:")
+            Text(stringResource(Res.string.conocer_filtrar_dieta))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (dieta in listOf(AdjPlato.VEGANO, AdjPlato.VEGETARIANO, AdjPlato.PROTEINA)) {
                     FilterChip(
@@ -112,12 +130,12 @@ fun ConocerScreen(
                             val nuevo = if (state.filtroDieta == dieta) null else dieta
                             onAction(ConocerAction.CambiarFiltroDieta(nuevo))
                         },
-                        label = { Text(dieta.adj) }
+                        label = { Text(stringResource(dieta.adj)) }
                     )
                 }
             }
 
-            Text("Filtrar por personalidad:")
+            Text(stringResource(Res.string.conocer_filtrar_personalidad))
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -130,7 +148,7 @@ fun ConocerScreen(
                                 if (state.filtroPersonalidad == personalidad) null else personalidad
                             onAction(ConocerAction.CambiarFiltroPersonalidad(nuevo))
                         },
-                        label = { Text(personalidad.adj) }
+                        label = { Text(stringResource(personalidad.adj)) }
                     )
                 }
             }
@@ -147,9 +165,9 @@ fun ConocerScreen(
         val actual = state.actual
         if (actual == null) {
             if (!state.cargando) {
-                Text("Ya has visto a todos, no te pases de ligón")
+                Text(stringResource(Res.string.conocer_todos_vistos))
                 Button(onClick = { onAction(ConocerAction.VolverAVer) }) {
-                    Text("Volver a ver")
+                    Text(stringResource(Res.string.conocer_volver_a_ver))
                 }
             }
         } else {
@@ -179,20 +197,20 @@ private fun TarjetaPersona(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = "${persona.nombre}, ${persona.edad} años",
+                text = stringResource(Res.string.conocer_nombre_edad, persona.nombre, persona.edad),
                 style = MaterialTheme.typography.headlineSmall
             )
             Text(persona.biografia)
-            Text("Dieta: " + persona.dieta.joinToString { it.adj })
-            Text("Personalidad: " + persona.personalidad.joinToString { it.adj })
-            Text("Coincidís en $coincidencias gustos de dieta")
+            Text(stringResource(Res.string.conocer_dieta, persona.dieta.map {stringResource(it.adj) }))
+            Text(stringResource(Res.string.conocer_personalidad, persona.personalidad.map { stringResource(it.adj) }))
+            Text(stringResource(Res.string.conocer_coincidencias, coincidencias))
 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedButton(onClick = onPasar) { Text("Pasar") }
+                OutlinedButton(onClick = onPasar) { Text(stringResource(Res.string.conocer_pasar)) }
                 Button(onClick = onQuedar) {
                     Text(
-                        if (restaurante != null) "¿Aceptar cita en ${restaurante.nom}?"
-                        else "🍽️¡Quedar!"
+                        if (restaurante != null) stringResource(Res.string.conocer_aceptar_cita,restaurante.nom)
+                        else stringResource(Res.string.conocer_quedar)
                     )
                 }
             }

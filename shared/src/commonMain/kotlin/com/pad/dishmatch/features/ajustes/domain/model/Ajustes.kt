@@ -19,3 +19,18 @@ data class Ajustes(
     val idioma: String = "es",
     val avisosCitas: Boolean = true
 )
+
+object Idiomas {
+    const val ES = "es"
+    const val EN = "en"
+    const val IT = "it"
+    val soportados = listOf(ES, EN, IT)
+
+    /** Convierte lo que haya guardado (incluido "Español"/"English" de versiones antiguas) en un código válido. */
+    fun normalizar(valor: String): String = when (valor.trim().lowercase()) {
+        "es", "español", "espanol" -> ES
+        "en", "english" -> EN
+        "it", "italiano" -> IT
+        else -> ES
+    }
+}
