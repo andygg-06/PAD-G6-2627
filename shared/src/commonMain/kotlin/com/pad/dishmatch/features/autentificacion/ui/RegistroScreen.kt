@@ -17,7 +17,6 @@ import com.pad.dishmatch.features.autentificacion.presentation.AuthState
 
 import dishmatch.shared.generated.resources.Res
 import dishmatch.shared.generated.resources.auth_correo
-import dishmatch.shared.generated.resources.auth_error_passwords_distintas
 import dishmatch.shared.generated.resources.common_volver
 import dishmatch.shared.generated.resources.registro_consentimiento
 import dishmatch.shared.generated.resources.registro_nombre
@@ -49,7 +48,6 @@ fun RegistroScreen(
     var repetir by remember { mutableStateOf("") }
     var consentimiento by remember { mutableStateOf(false) }   // sin marcar por defecto
     var errorDelFormulario by remember { mutableStateOf<String?>(null) }
-    val errorPasswords = stringResource(Res.string.auth_error_passwords_distintas)
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
@@ -81,7 +79,7 @@ fun RegistroScreen(
         }
 
         (errorDelFormulario ?: state.error)?.let {
-            Text(textoDeError(it), color = MaterialTheme.colorScheme.error)
+            Text(it, color = MaterialTheme.colorScheme.error)
         }
 
         Button(
