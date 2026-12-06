@@ -1,3 +1,5 @@
+package com.pad.dishmatch.features.miperfil.presentation
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -110,8 +112,8 @@ fun PerfilScreen(
             supportingText = { Text("${borrador.biografia.length}/$MAX_BIO",
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.End) },
-            label = { Text("Biografía") },
-            placeholder = { Text("¿Qué te gusta comer? ¿Cómo eres en la mesa?") },
+            label = { Text(stringResource(Res.string.perfil_biografia)) },
+            placeholder = { Text(stringResource(Res.string.perfil_biografia_hint)) },
 
             minLines = 3,
             modifier = Modifier.fillMaxWidth()
@@ -119,7 +121,7 @@ fun PerfilScreen(
 
         Seccion(stringResource(Res.string.perfil_seccion_dieta)) {
             for (opcion in AdjPlato.entries) {
-                FilaOpcion(opcion.adj, opcion in borrador.dieta) { marcada ->
+                FilaOpcion(stringResource(opcion.adj), opcion in borrador.dieta) { marcada ->
                     borrador = borrador.copy(
                         dieta = if (marcada) borrador.dieta + opcion else borrador.dieta - opcion
                     )
@@ -129,7 +131,7 @@ fun PerfilScreen(
 
         Seccion(stringResource(Res.string.perfil_seccion_eres)) {
             for (opcion in AdjPersonas.entries) {
-                FilaOpcion(opcion.adj, opcion in borrador.personalidad) { marcada ->
+                FilaOpcion(stringResource(opcion.adj), opcion in borrador.personalidad) { marcada ->
                     borrador = borrador.copy(
                         personalidad = if (marcada) borrador.personalidad + opcion else borrador.personalidad - opcion
                     )
@@ -139,7 +141,7 @@ fun PerfilScreen(
 
         Seccion(stringResource(Res.string.perfil_seccion_buscas)) {
             for (opcion in AdjPersonas.entries) {
-                FilaOpcion(opcion.adj, opcion in borrador.busco) { marcada ->
+                FilaOpcion(stringResource(opcion.adj), opcion in borrador.busco) { marcada ->
                     borrador = borrador.copy(
                         busco = if (marcada) borrador.busco + opcion else borrador.busco - opcion
                     )
@@ -149,7 +151,7 @@ fun PerfilScreen(
 
         Seccion(stringResource(Res.string.perfil_seccion_restaurantes)) {
             for (opcion in AdjRestaurante.entries) {
-                FilaOpcion(opcion.adj, opcion in borrador.estilosRestaurante) { marcada ->
+                FilaOpcion(stringResource(opcion.adj), opcion in borrador.estilosRestaurante) { marcada ->
                     borrador = borrador.copy(
                         estilosRestaurante = if (marcada) borrador.estilosRestaurante + opcion
                         else borrador.estilosRestaurante - opcion

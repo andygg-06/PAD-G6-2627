@@ -1,6 +1,6 @@
 package com.pad.dishmatch
 
-import PerfilScreen
+import com.pad.dishmatch.features.miperfil.presentation.PerfilScreen
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
