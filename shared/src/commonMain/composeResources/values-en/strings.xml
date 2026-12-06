@@ -10,6 +10,11 @@
     <!-- ===================== App.kt ===================== -->
     <string name="notif_plan_titulo">You have plans</string>
     <string name="notif_plan_mensaje">You are meeting %1$s at %2$s on day %3$s at %4$s</string>
+    <string name="notif_confirmacion_titulo">Plan confirmed</string>
+    <string name="notif_recordatorio_titulo">You have plans in half an hour</string>
+    <string name="notif_recordatorio_mensaje">%1$s is waiting for you at %2$s at %3$s</string>
+    <string name="notif_volver_titulo">DishMatch</string>
+    <string name="notif_volver_mensaje">Do you know where you are eating today? Come back in!</string>
     <string name="app_plan_pendiente">Your plan with %1$s at %2$s</string>
 
     <!-- ===================== LoginScreen.kt ===================== -->
@@ -17,7 +22,7 @@
     <string name="auth_password">Password</string>
     <string name="login_titulo">Log in</string>
     <string name="login_entrar">Sign in</string>
-    <string name="login_entrado">Accessing...</string>
+    <string name="login_entrando">Signing in…</string>
     <string name="login_ir_registro">Do not have an account? Sign up</string>
 
     <!-- ===================== RegistroScreen.kt ===================== -->
@@ -27,6 +32,7 @@
     <string name="registro_repetir">Repeat password</string>
     <string name="registro_consentimiento">I expressly agree that DishMatch stores my diet and allergy data to recommend compatible restaurants and people. This is optional and I can withdraw it at any time.</string>
     <string name="registro_boton">Create account</string>
+    <string name="registro_creando">Creating…</string>
 
     <!-- ===================== Auth errors ===================== -->
     <string name="auth_error_correo_invalido">Invalid email</string>
@@ -35,6 +41,7 @@
     <string name="auth_error_credenciales">Incorrect email or password</string>
     <string name="auth_error_nombre_vacio">Enter your name</string>
     <string name="auth_error_passwords_distintas">Passwords do not match</string>
+    <string name="auth_error_sin_sesion">No session is open</string>
 
     <!-- ===================== PaginaPrincipal.kt ===================== -->
     <string name="home_mi_perfil">My profile</string>
@@ -78,15 +85,6 @@
     <string name="calendario_cena">Dinner · 21:00</string>
     <string name="calendario_guardar_dia">Save day %1$s at %2$s</string>
     <string name="calendario_mes">%1$s %2$s</string>
-    <string-array name="calendario_dias_semana">
-        <item>M</item>
-        <item>T</item>
-        <item>W</item>
-        <item>T</item>
-        <item>F</item>
-        <item>S</item>
-        <item>S</item>
-    </string-array>
     <string name="calendario_destacadas">FEATURED DATES (DAY %1$s)</string>
     <string name="calendario_sin_citas">You have no dates scheduled for day %1$s.\nPick a day on the calendar to see or book your meetups!</string>
     <string name="calendario_cita_con">DATE WITH: %1$s</string>
@@ -98,6 +96,10 @@
     <string name="calendario_todas">ALL YOUR UPCOMING DATES</string>
     <string name="calendario_cita_con_simple">Date with %1$s</string>
     <string name="calendario_dia_flecha">Day %1$s →</string>
+    <string name="calendario_hora_pasada">That time has already passed</string>
+    <string name="calendario_error_fecha_pasada">You cannot plan a date that has already passed</string>
+    <string name="calendario_error_fecha_invalida">Invalid date or time</string>
+    <string name="calendario_error_plan_duplicado">You already have that plan saved</string>
 
     <!-- ===================== ConocerScreen.kt ===================== -->
     <string name="conocer_cita_en">Date at %1$s: people who fit</string>
@@ -144,6 +146,26 @@
     <string name="perfil_seccion_restaurantes">RESTAURANTS YOU LIKE</string>
     <string name="perfil_cerrar_sesion">Log out</string>
 
+
+    <!-- ===================== CrearRestauranteScreen.kt ===================== -->
+    <string name="crear_titulo">Add a new restaurant</string>
+    <string name="crear_datos_local">Venue details</string>
+    <string name="crear_nombre_restaurante">Restaurant name</string>
+    <string name="crear_ubicacion">Location or address</string>
+    <string name="crear_precio_min">Min price (€)</string>
+    <string name="crear_precio_max">Max price (€)</string>
+    <string name="crear_estilo">Cuisine style:</string>
+    <string name="crear_carta">Menu</string>
+    <string name="crear_nombre_plato">Dish name</string>
+    <string name="crear_precio_plato">Price (€)</string>
+    <string name="crear_dietas_plato">Diets and allergens of the dish:</string>
+    <string name="crear_platos_anadidos">Dishes added (%1$s):</string>
+    <string name="crear_editar_plato">Edit dish</string>
+    <string name="crear_guardar_restaurante">Save restaurant</string>
+    <string name="crear_precio_euros">%1$s €</string>
+    <string name="crear_error_datos">Please enter the name and the location of the restaurant.</string>
+    <string name="crear_error_sin_platos">Add at least one dish to the restaurant menu.</string>
+
     <!-- ===================== model/Preferencias.kt (enums) ===================== -->
     <!-- AdjPersonas -->
     <string name="adj_persona_fiestero">Likes partying</string>
@@ -188,47 +210,5 @@
         <item>November</item>
         <item>December</item>
     </string-array>
-
-    <!-- ===================== Añadidas el 02/12: textos que no tenían clave ===================== -->
-    <string name="calendario_hora_pasada">That time has already passed</string>
-    <string name="calendario_error_fecha_pasada">You cannot plan a date that has already passed</string>
-    <string name="calendario_error_fecha_invalida">Invalid date or time</string>
-    <string name="calendario_error_plan_duplicado">You already have that plan saved</string>
-
-    <!-- Notificaciones -->
-    <string name="notif_confirmacion_titulo">Plan confirmed</string>
-    <string name="notif_recordatorio_titulo">You have plans in half an hour</string>
-    <string name="notif_recordatorio_mensaje">%1$s is waiting for you at %2$s at %3$s</string>
-    <string name="notif_volver_titulo">DishMatch</string>
-    <string name="notif_volver_mensaje">Do you know where you are eating today? Come back in!</string>
-
-    <!-- Autenticación -->
-    <string name="login_entrando">Signing in…</string>
-    <string name="registro_creando">Creating…</string>
-    <string name="auth_error_sin_sesion">No session is open</string>
-
-    <!-- MapaScreen.kt -->
-    <string name="mapa_chip_2km">&lt; 2 km</string>
-    <string name="mapa_chip_700m">&lt; 700 m</string>
-    <string name="mapa_chip_400m">&lt; 400 m</string>
-
-    <!-- CrearRestauranteScreen.kt -->
-    <string name="crear_titulo">Add a new restaurant</string>
-    <string name="crear_datos_local">Venue details</string>
-    <string name="crear_nombre_restaurante">Restaurant name</string>
-    <string name="crear_ubicacion">Location or address</string>
-    <string name="crear_precio_min">Min price (€)</string>
-    <string name="crear_precio_max">Max price (€)</string>
-    <string name="crear_estilo">Cuisine style:</string>
-    <string name="crear_carta">Menu</string>
-    <string name="crear_nombre_plato">Dish name</string>
-    <string name="crear_precio_plato">Price (€)</string>
-    <string name="crear_dietas_plato">Diets and allergens of the dish:</string>
-    <string name="crear_platos_anadidos">Dishes added (%1$s):</string>
-    <string name="crear_editar_plato">Edit dish</string>
-    <string name="crear_guardar_restaurante">Save restaurant</string>
-    <string name="crear_precio_euros">%1$s €</string>
-    <string name="crear_error_datos">Please enter the name and the location of the restaurant.</string>
-    <string name="crear_error_sin_platos">Add at least one dish to the restaurant menu.</string>
-
+    
 </resources>

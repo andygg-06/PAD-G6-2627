@@ -44,7 +44,10 @@ import dishmatch.shared.generated.resources.perfil_biografia_hint
 import dishmatch.shared.generated.resources.perfil_cerrar_sesion
 import dishmatch.shared.generated.resources.perfil_nombre
 import dishmatch.shared.generated.resources.perfil_seccion_basicos
+import dishmatch.shared.generated.resources.perfil_seccion_buscas
 import dishmatch.shared.generated.resources.perfil_seccion_dieta
+import dishmatch.shared.generated.resources.perfil_seccion_eres
+import dishmatch.shared.generated.resources.perfil_seccion_restaurantes
 import dishmatch.shared.generated.resources.perfil_subtitulo
 import dishmatch.shared.generated.resources.perfil_titulo
 import org.jetbrains.compose.resources.stringResource
@@ -124,7 +127,7 @@ fun PerfilScreen(
             }
         }
 
-        Seccion("CÓMO ERES") {
+        Seccion(stringResource(Res.string.perfil_seccion_eres)) {
             for (opcion in AdjPersonas.entries) {
                 FilaOpcion(stringResource(opcion.adj), opcion in personalidad) { marcada ->
                     personalidad = if (marcada) personalidad + opcion else personalidad - opcion
@@ -132,7 +135,7 @@ fun PerfilScreen(
             }
         }
 
-        Seccion("A QUIÉN BUSCAS") {
+        Seccion(stringResource(Res.string.perfil_seccion_buscas)) {
             for (opcion in AdjPersonas.entries) {
                 FilaOpcion(stringResource(opcion.adj), opcion in busco) { marcada ->
                     busco = if (marcada) busco + opcion else busco - opcion
@@ -140,7 +143,7 @@ fun PerfilScreen(
             }
         }
 
-        Seccion("RESTAURANTES QUE TE GUSTAN") {
+        Seccion(stringResource(Res.string.perfil_seccion_restaurantes)) {
             for (opcion in AdjRestaurante.entries) {
                 FilaOpcion(stringResource(opcion.adj), opcion in estilos) { marcada ->
                     estilos = if (marcada) estilos + opcion else estilos - opcion

@@ -30,6 +30,11 @@ import com.pad.dishmatch.features.restaurantes.presentation.RecomendacionPlatoVi
 import com.pad.dishmatch.model.Perfil
 import com.pad.dishmatch.model.Restaurante
 
+import dishmatch.shared.generated.resources.Res
+import dishmatch.shared.generated.resources.reco_apto
+
+import org.jetbrains.compose.resources.stringResource
+
 /** Conecta el ViewModel con la pantalla pura. */
 @Composable
 fun RecomendacionPlatoScreenRoot(
@@ -146,7 +151,10 @@ fun RecomendacionPlatoScreen(
                     // El porqué de la recomendación, calculado sobre el perfil
                     if (state.motivos.isNotEmpty()) {
                         Text(
-                            text = "Apto para tus preferencias: " + state.motivos.joinToString(),
+                            text = stringResource(
+                                Res.string.reco_apto,
+                                state.motivos.map { stringResource(it.adj) }.joinToString()
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium
                         )

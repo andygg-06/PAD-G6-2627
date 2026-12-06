@@ -18,7 +18,9 @@ import com.pad.dishmatch.features.autentificacion.presentation.AuthState
 import dishmatch.shared.generated.resources.Res
 import dishmatch.shared.generated.resources.auth_correo
 import dishmatch.shared.generated.resources.common_volver
+import dishmatch.shared.generated.resources.registro_boton
 import dishmatch.shared.generated.resources.registro_consentimiento
+import dishmatch.shared.generated.resources.registro_creando
 import dishmatch.shared.generated.resources.registro_nombre
 import dishmatch.shared.generated.resources.registro_password
 import dishmatch.shared.generated.resources.registro_repetir
@@ -85,7 +87,7 @@ fun RegistroScreen(
         Button(
             onClick = {
                 if (password != repetir) {
-                    errorDelFormulario = "Las contraseñas no coinciden"
+                    errorDelFormulario = "Las contraseñas no coinciden" // cambiar a stringResources
                 } else {
                     errorDelFormulario = null
                     onAction(
@@ -101,7 +103,7 @@ fun RegistroScreen(
             enabled = !state.cargando,
             modifier = Modifier.fillMaxWidth().height(50.dp)
         ) {
-            Text(if (state.cargando) "Creando…" else "Crear cuenta")
+            Text(if (state.cargando) stringResource(Res.string.registro_creando) else stringResource(Res.string.registro_boton))
         }
     }
 }

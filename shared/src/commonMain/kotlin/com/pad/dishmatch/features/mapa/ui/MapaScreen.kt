@@ -43,6 +43,16 @@ import com.pad.dishmatch.features.mapa.presentation.MapaAction
 import com.pad.dishmatch.features.mapa.presentation.MapaState
 import com.pad.dishmatch.features.mapa.presentation.MapaViewModel
 
+import dishmatch.shared.generated.resources.Res
+import dishmatch.shared.generated.resources.common_volver
+import dishmatch.shared.generated.resources.mapa_distancia
+import dishmatch.shared.generated.resources.mapa_lugares
+import dishmatch.shared.generated.resources.mapa_subtitulo
+import dishmatch.shared.generated.resources.mapa_tipo_cita
+import dishmatch.shared.generated.resources.mapa_tipo_restaurante
+import dishmatch.shared.generated.resources.mapa_titulo
+import org.jetbrains.compose.resources.stringResource
+
 /**
  * ScreenRoot: Conecta el ViewModel con la vista Compose pura
  */
@@ -78,17 +88,17 @@ fun MapaScreen(
                     .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp)
             ) {
                 OutlinedButton(onClick = onVolverClick) {
-                    Text("← Volver")
+                    Text(stringResource(Res.string.common_volver))
                 }
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
-                    text = "Mapa de restaurantes y citas",
+                    text = stringResource(Res.string.mapa_titulo),
                     fontWeight = FontWeight.Bold,
                     fontSize = 24.sp
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "Madrid Centro • Radio: ${state.filtroDistanciaMax}m",
+                    text = stringResource(Res.string.mapa_subtitulo, state.filtroDistanciaMax),
                     fontSize = 13.sp,
                     color = Color.Gray
                 )
@@ -295,7 +305,7 @@ fun MapaScreen(
                                 )
                                 SuggestionChip(
                                     onClick = { },
-                                    label = { Text(if (seleccionado.tipo == TipoPunto.RESTAURANTE) "Restaurante" else "Cita") }
+                                    label = { Text(if (seleccionado.tipo == TipoPunto.RESTAURANTE) stringResource(Res.string.mapa_tipo_restaurante) else stringResource(Res.string.mapa_tipo_cita)) }
                                 )
                             }
 
@@ -314,7 +324,7 @@ fun MapaScreen(
                             Spacer(modifier = Modifier.height(6.dp))
                             val minutosPie = (seleccionado.distanciaMetros / 80).coerceAtLeast(1)
                             Text(
-                                text = "🚶 Distancia: ${seleccionado.distanciaMetros} m (aprox. $minutosPie min a pie)",
+                                text = stringResource(Res.string.mapa_distancia, seleccionado.distanciaMetros, minutosPie),
                                 fontSize = 13.sp,
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Bold
@@ -327,7 +337,7 @@ fun MapaScreen(
             // Lista inferior de todos los lugares
             item {
                 Text(
-                    text = "LUGARES ENCONTRADOS (${state.puntos.size})",
+                    text = stringResource(Res.string.mapa_lugares, state.puntos.size),
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp,
                     color = Color.Gray
