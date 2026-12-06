@@ -33,10 +33,10 @@ val LocalDate.numeroDeMes: Int
  */
 object Fechas {
 
-    private val nombresMeses = listOf(
+    /*private val nombresMeses = listOf(
         "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
         "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
-    )
+    )*/
 
     /**
      * Fecha de hoy según el reloj y la zona horaria del dispositivo.
@@ -57,8 +57,8 @@ object Fechas {
     fun ahora(): Instant = Clock.System.now()
 
     /** Nombre del mes en castellano, de 1 (Enero) a 12 (Diciembre). */
-    fun nombreDelMes(mes: Int): String =
-        nombresMeses.getOrElse(mes - 1) { "" }
+    /*fun nombreDelMes(mes: Int): String =
+        nombresMeses.getOrElse(mes - 1) { "" }*/
 
     /**
      * El instante exacto de una cita, a partir de su fecha y de la hora tal

@@ -57,7 +57,7 @@ class GuardarPlanUseCase(
             personaNombre = personaNombre,
             restauranteNombre = restauranteNombre,
             ubicacion = ubicacion,
-            fecha = "$dia de ${Fechas.nombreDelMes(mes)}",
+//            fecha = "$dia de ${Fechas.nombreDelMes(mes)}",
             hora = hora,
             diaMes = dia,
             mes = mes,

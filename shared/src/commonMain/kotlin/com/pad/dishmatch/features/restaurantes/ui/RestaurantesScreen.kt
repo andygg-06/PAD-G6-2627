@@ -38,6 +38,24 @@ import com.pad.dishmatch.model.AdjRestaurante
 import com.pad.dishmatch.model.Perfil
 import com.pad.dishmatch.model.Restaurante
 
+import dishmatch.shared.generated.resources.Res
+import dishmatch.shared.generated.resources.common_volver
+import dishmatch.shared.generated.resources.restaurante_ampliar_filtros
+import dishmatch.shared.generated.resources.restaurante_anadir_local
+import dishmatch.shared.generated.resources.restaurante_buscar
+import dishmatch.shared.generated.resources.restaurante_carta_digital
+import dishmatch.shared.generated.resources.restaurante_elegir_local
+import dishmatch.shared.generated.resources.restaurante_elegir_local_cita
+import dishmatch.shared.generated.resources.restaurante_encontrados
+import dishmatch.shared.generated.resources.restaurante_estilo_comida
+import dishmatch.shared.generated.resources.restaurante_luego_persona
+import dishmatch.shared.generated.resources.restaurante_no_filtros
+import dishmatch.shared.generated.resources.restaurante_presupuesto_aprox
+import dishmatch.shared.generated.resources.restaurante_quedada_con
+import dishmatch.shared.generated.resources.restaurante_rango_precio
+import dishmatch.shared.generated.resources.restaurante_solo_aptos
+import org.jetbrains.compose.resources.stringResource
+
 /** Conecta el ViewModel con la pantalla pura. */
 @Composable
 fun RestaurantesScreenRoot(
@@ -86,18 +104,18 @@ fun RestaurantesScreen(
             OutlinedButton(onClick = {
                 if (state.abierto != null) onAction(RestaurantesAction.CerrarCarta)
                 else onVolverClick()
-            }) { Text("← Volver") }
+            }) { Text(stringResource(Res.string.common_volver)) }
 
             if (state.abierto == null) {
                 Button(onClick = onCrearRestauranteClick) {
-                    Text("+ Añadir local")
+                    Text(stringResource(Res.string.restaurante_anadir_local))
                 }
             }
         }
 
         if (state.persona != null) {
             Text(
-                text = "Quedada con ${state.persona.nombre}: restaurantes recomendados",
+                text = stringResource(Res.string.restaurante_quedada_con, state.persona.nombre),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -131,7 +149,7 @@ private fun ListaDeLocales(
     OutlinedTextField(
         value = state.texto,
         onValueChange = { onAction(RestaurantesAction.CambiarTexto(it)) },
-        label = { Text("Buscar restaurante por nombre") },
+        label = { Text(stringResource(Res.string.restaurante_buscar)) },
         singleLine = true,
         modifier = Modifier.fillMaxWidth()
     )
@@ -148,7 +166,7 @@ private fun ListaDeLocales(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Rango de precio:",
+                    text = stringResource(Res.string.restaurante_rango_precio),
                     style = MaterialTheme.typography.titleSmall
                 )
                 val maxTexto =
@@ -171,7 +189,7 @@ private fun ListaDeLocales(
     }
 
     // Selección múltiple de estilos
-    Text("Estilos de comida:", style = MaterialTheme.typography.titleSmall)
+    Text(stringResource(Res.string.restaurante_estilo_comida), style = MaterialTheme.typography.titleSmall)
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -180,7 +198,7 @@ private fun ListaDeLocales(
             FilterChip(
                 selected = estilo in state.estilosSeleccionados,
                 onClick = { onAction(RestaurantesAction.AlternarEstilo(estilo)) },
-                label = { Text(estilo.adj) }
+                label = { Text(stringResource(estilo.adj)) }
             )
         }
     }
@@ -191,7 +209,7 @@ private fun ListaDeLocales(
             onCheckedChange = { onAction(RestaurantesAction.CambiarSoloAptos(it)) }
         )
         Spacer(Modifier.width(8.dp))
-        Text("Solo platos que encajen con mi dieta")
+        Text(stringResource(Res.string.restaurante_solo_aptos))
     }
 
     // Sin acompañante todavía, se puede pedir elegirlo después
@@ -202,12 +220,12 @@ private fun ListaDeLocales(
                 onCheckedChange = { onAction(RestaurantesAction.CambiarLuegoPersona(it)) }
             )
             Spacer(Modifier.width(8.dp))
-            Text("Después, elegir con quién quedar")
+            Text(stringResource(Res.string.restaurante_luego_persona))
         }
     }
 
     Text(
-        text = "${state.restaurantes.size} locales encontrados",
+        text = stringResource(Res.string.restaurante_encontrados, state.restaurantes.size),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
@@ -222,12 +240,12 @@ private fun ListaDeLocales(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "No hay restaurantes con estos filtros",
+                    text = stringResource(Res.string.restaurante_no_filtros),
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Prueba a ampliar el presupuesto o quitar algún estilo",
+                    text = stringResource(Res.string.restaurante_ampliar_filtros),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -263,7 +281,7 @@ private fun ListaDeLocales(
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = local.estilosRestaurante.joinToString { it.adj },
+                    text = local.estilosRestaurante.map {stringResource(it.adj)}.joinToString(),
                     style = MaterialTheme.typography.bodySmall
                 )
             }
@@ -280,13 +298,12 @@ private fun CartaDelLocal(
 ) {
     Text(restaurante.nom, style = MaterialTheme.typography.headlineSmall)
     Text(
-        text = "${restaurante.ubicacion} · Presupuesto aproximado: " +
-            "${restaurante.precioMin} - ${restaurante.precioMax} €",
+        text = stringResource(Res.string.restaurante_presupuesto_aprox,restaurante.ubicacion, restaurante.precioMin, restaurante.precioMax),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
     Spacer(Modifier.height(8.dp))
-    Text("Carta digital:", style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(Res.string.restaurante_carta_digital), style = MaterialTheme.typography.titleMedium)
 
     for (plato in restaurante.carta) {
         Card(
@@ -301,7 +318,7 @@ private fun CartaDelLocal(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(plato.nom, style = MaterialTheme.typography.titleSmall)
                     Text(
-                        text = plato.tipo.joinToString { it.adj },
+                        text = plato.tipo.map { stringResource(it.adj) }.joinToString(),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -320,6 +337,8 @@ private fun CartaDelLocal(
         onClick = onElegir,
         modifier = Modifier.fillMaxWidth()
     ) {
-        Text(if (mostrarCita) "Elegir este local para la cita" else "Elegir este local")
+        Text(
+            if (mostrarCita) stringResource(Res.string.restaurante_elegir_local_cita)
+            else stringResource(Res.string.restaurante_elegir_local))
     }
 }

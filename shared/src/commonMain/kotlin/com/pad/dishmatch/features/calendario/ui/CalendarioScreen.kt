@@ -60,14 +60,18 @@ import dishmatch.shared.generated.resources.calendario_dia_flecha
 import dishmatch.shared.generated.resources.calendario_donde
 import dishmatch.shared.generated.resources.calendario_elige_dia
 import dishmatch.shared.generated.resources.calendario_elige_dia_desc
+import dishmatch.shared.generated.resources.calendario_fecha
 import dishmatch.shared.generated.resources.calendario_guardar_dia
 import dishmatch.shared.generated.resources.calendario_hora_pasada
+import dishmatch.shared.generated.resources.calendario_mes
 import dishmatch.shared.generated.resources.calendario_sin_citas
 import dishmatch.shared.generated.resources.calendario_titulo
 import dishmatch.shared.generated.resources.calendario_todas
 import dishmatch.shared.generated.resources.common_volver
+import dishmatch.shared.generated.resources.meses
 
 import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.stringArrayResource
 
 // ---------------- Helpers de Calendario puro (Multiplataforma sin dependencias) ----------------
 
@@ -119,6 +123,7 @@ fun CalendarioScreen(
     textoPlanPendiente: String? = null,
     onGuardarPlan: (dia: Int, mes: Int, anio: Int, hora: String) -> Unit = { _, _, _, _ -> }
 ) {
+    val meses = stringArrayResource(Res.array.meses)
     var hora by remember { mutableStateOf("21:00") }
 
     // Fecha real del dispositivo. Antes eran tres números fijos, así que la
@@ -255,7 +260,11 @@ fun CalendarioScreen(
                             }
 
                             Text(
-                                text = "${Fechas.nombreDelMes(state.mesVisualizado).uppercase()} ${state.anioVisualizado}",
+                                text = stringResource(
+                                    Res.string.calendario_mes,
+                                    meses[state.mesVisualizado - 1].uppercase(),
+                                    state.anioVisualizado
+                                ),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 16.sp
                             )
@@ -389,6 +398,7 @@ fun CalendarioScreen(
                 }
             } else {
                 items(state.citasDelDia, key = { it.id }) { cita ->
+                    val fechaCita = stringResource(Res.string.calendario_fecha, cita.diaMes, meses[cita.mes - 1])
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
@@ -424,7 +434,7 @@ fun CalendarioScreen(
 
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = stringResource(Res.string.calendario_cuando, cita.fecha, cita.hora),
+                                text = stringResource(Res.string.calendario_cuando, fechaCita, cita.hora),
                                 fontSize = 14.sp
                             )
 
@@ -458,6 +468,12 @@ fun CalendarioScreen(
             }
 
             items(state.todasLasCitas, key = { "todas_${it.id}" }) { cita ->
+                val fechaCita = stringResource(
+                    Res.string.calendario_fecha,
+                    cita.diaMes,
+                    meses[cita.mes - 1]
+                )
+
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -470,7 +486,7 @@ fun CalendarioScreen(
                 ) {
                     Column {
                         Text(text = stringResource(Res.string.calendario_cita_con_simple, cita.personaNombre), fontWeight = FontWeight.SemiBold)
-                        Text(text = "${cita.restauranteNombre} • ${cita.fecha}", fontSize = 12.sp, color = Color.Gray)
+                        Text(text = "${cita.restauranteNombre} • $fechaCita", fontSize = 12.sp, color = Color.Gray)
                     }
                     Text(text = stringResource(Res.string.calendario_dia_flecha, cita.diaMes), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 }

@@ -48,6 +48,10 @@
 
     <!-- ===================== PaginaPrincipal.kt ===================== -->
     <string name="home_mi_perfil">Il mio profilo</string>
+    <string name="home_proximo_plan">IL TUO PROSSIMO PIANO</string>
+    <string name="home_cita_fecha">Giorno %1$s alle %2$s</string>
+    <string name="home_cita_con">Con %1$s in %2$s</string>
+    <string name="home_ver">Visualizza →</string>
     <string name="home_titulo">Con chi mangi oggi?</string>
     <string name="home_conocer_titulo">Conosci qualcuno</string>
     <string name="home_conocer_desc">Persone con i tuoi stessi gusti, vicino a te</string>
@@ -63,7 +67,7 @@
     <string name="ajustes_seccion_apariencia">ASPETTO E PERSONALIZZAZIONE</string>
     <string name="ajustes_modo_oscuro">Modalità scura</string>
     <string name="ajustes_modo_oscuro_desc">Interfaccia personalizzabile (Carta di design)</string>
-    <string name="ajustes_idioma">Lingua (Mr. Worldwide)</string>
+    <string name="ajustes_idioma">Lingua</string>
     <string name="ajustes_idioma_desc">Lingua dell\'applicazione</string>
     <string name="ajustes_seccion_notificaciones">NOTIFICHE</string>
     <string name="ajustes_notif_matches">Notifiche dei match</string>
@@ -120,10 +124,19 @@
     <string name="conocer_quedar">🍽️Usciamo!</string>
 
     <!-- ===================== RestaurantesScreen.kt ===================== -->
+    <string name="restaurante_anadir_local">+ aggiungi posizione</string>
     <string name="restaurante_quedada_con">Incontro con %1$s: ristoranti consigliati</string>
+    <string name="restaurante_rango_precio">Fascia di prezzo:</string>
+    <string name="restaurante_estilo_comida">Stili alimentari:</string>
     <string name="restaurante_solo_aptos">Solo quelli adatti al mio profilo</string>
     <string name="restaurante_buscar">Cerca</string>
     <string name="restaurante_luego_persona">Dopo, scegli con chi uscire</string>
+    <string name="restaurante_encontrados">%1$s luoghi trovati</string>
+    <string name="restaurante_no_filtros">Non ci sono ristoranti con questi filtri</string>
+    <string name="restaurante_ampliar_filtros">Prova ad aumentare il budget o a rimuovere uno stile.</string>
+    <string name="restaurante_presupuesto_aprox">%1$s · Budget approssimativo: %2$s - %3$s €</string>
+    <string name="restaurante_carta_digital">Menu digitale:</string>
+    <string name="restaurante_elegir_local_cita">Scegliere questo locale per l'appuntamento</string>
     <string name="restaurante_elegir_local">Scegli questo locale</string>
 
     <!-- ===================== RecomendacionPlatoScreen.kt ===================== -->
@@ -161,6 +174,8 @@
     <string name="crear_nombre_plato">Nome del piatto</string>
     <string name="crear_precio_plato">Prezzo (€)</string>
     <string name="crear_dietas_plato">Diete e allergeni del piatto:</string>
+    <string name="crear_guardar_cambios">✓ Salva modifiche</string>
+    <string name="crear_anadir_plato">+ Aggiungi piatto</string>
     <string name="crear_platos_anadidos">Piatti aggiunti (%1$s):</string>
     <string name="crear_editar_plato">Modifica piatto</string>
     <string name="crear_guardar_restaurante">Salva ristorante</string>

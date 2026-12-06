@@ -38,11 +38,13 @@ import com.pad.dishmatch.model.Restaurante
 import dishmatch.shared.generated.resources.Res
 import dishmatch.shared.generated.resources.common_cancelar
 import dishmatch.shared.generated.resources.common_volver
+import dishmatch.shared.generated.resources.crear_anadir_plato
 import dishmatch.shared.generated.resources.crear_carta
 import dishmatch.shared.generated.resources.crear_datos_local
 import dishmatch.shared.generated.resources.crear_dietas_plato
 import dishmatch.shared.generated.resources.crear_editar_plato
 import dishmatch.shared.generated.resources.crear_estilo
+import dishmatch.shared.generated.resources.crear_guardar_cambios
 import dishmatch.shared.generated.resources.crear_guardar_restaurante
 import dishmatch.shared.generated.resources.crear_nombre_plato
 import dishmatch.shared.generated.resources.crear_nombre_restaurante
@@ -261,7 +263,7 @@ fun CrearRestauranteScreen(
                         },
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text(if (indiceEnEdicion != null) "✓ Guardar cambios" else "+ Añadir plato")
+                        Text(if (indiceEnEdicion != null) stringResource(Res.string.crear_guardar_cambios) else stringResource(Res.string.crear_anadir_plato))
                     }
 
                     if (indiceEnEdicion != null) {

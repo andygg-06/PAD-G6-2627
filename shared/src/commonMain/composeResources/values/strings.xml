@@ -48,6 +48,10 @@
 
     <!-- ===================== PaginaPrincipal.kt ===================== -->
     <string name="home_mi_perfil">Mi perfil</string>
+    <string name="home_proximo_plan">TU PRÓXIMO PLAN</string>
+    <string name="home_cita_fecha">Día %1$s a las %2$s</string>
+    <string name="home_cita_con">Con %1$s en %2$s</string>
+    <string name="home_ver">Ver →</string>
     <string name="home_titulo">¿Con quién comes hoy?</string>
     <string name="home_conocer_titulo">Conocer a alguien</string>
     <string name="home_conocer_desc">Personas con tus mismos gustos, cerca de ti</string>
@@ -120,10 +124,19 @@
     <string name="conocer_quedar">🍽️¡Quedar!</string>
 
     <!-- ===================== RestaurantesScreen.kt ===================== -->
+    <string name="restaurante_anadir_local">+ Añadir local</string>
     <string name="restaurante_quedada_con">Quedada con %1$s: restaurantes recomendados</string>
+    <string name="restaurante_rango_precio">Rango de precio:</string>
+    <string name="restaurante_estilo_comida">Estilos de comida:</string>
     <string name="restaurante_solo_aptos">Solo los que encajan con mi perfil</string>
     <string name="restaurante_buscar">Buscar</string>
     <string name="restaurante_luego_persona">Después, elegir con quién quedar</string>
+    <string name="restaurante_encontrados">%1$s locales encontrados</string>
+    <string name="restaurante_no_filtros">No hay restaurantes con estos filtros</string>
+    <string name="restaurante_ampliar_filtros">Prueba a ampliar el presupuesto o quitar algún estilo</string>
+    <string name="restaurante_presupuesto_aprox">%1$s · Presupuesto aproximado: %2$s - %3$s €</string>
+    <string name="restaurante_carta_digital">Carta digital:</string>
+    <string name="restaurante_elegir_local_cita">Elegir este local para la cita</string>
     <string name="restaurante_elegir_local">Elegir este local</string>
 
     <!-- ===================== RecomendacionPlatoScreen.kt ===================== -->
@@ -161,6 +174,8 @@
     <string name="crear_nombre_plato">Nombre del plato</string>
     <string name="crear_precio_plato">Precio (€)</string>
     <string name="crear_dietas_plato">Dietas y alérgenos del plato:</string>
+    <string name="crear_guardar_cambios">✓ Guardar cambios</string>
+    <string name="crear_anadir_plato">+ Añadir plato</string>
     <string name="crear_platos_anadidos">Platos añadidos (%1$s):</string>
     <string name="crear_editar_plato">Editar plato</string>
     <string name="crear_guardar_restaurante">Guardar restaurante</string>
