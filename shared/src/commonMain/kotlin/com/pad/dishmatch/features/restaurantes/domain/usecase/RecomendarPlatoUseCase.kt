@@ -1,8 +1,8 @@
 package com.pad.dishmatch.features.restaurantes.domain.usecase
 
-import com.pad.dishmatch.model.AdjPlato
-import com.pad.dishmatch.model.Plato
-import com.pad.dishmatch.model.Restaurante
+import com.pad.dishmatch.features.restaurantes.domain.model.AdjPlato
+import com.pad.dishmatch.features.restaurantes.domain.model.Plato
+import com.pad.dishmatch.features.restaurantes.domain.model.Restaurante
 
 /**
  * Caso de uso: elegir el plato de la carta que mejor encaja con una dieta.

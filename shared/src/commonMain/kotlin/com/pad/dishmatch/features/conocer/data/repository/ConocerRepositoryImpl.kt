@@ -1,10 +1,10 @@
 package com.pad.dishmatch.features.conocer.data.repository
 
 import com.pad.dishmatch.features.conocer.domain.repository.ConocerRepository
-import com.pad.dishmatch.model.AdjPersonas
-import com.pad.dishmatch.model.AdjPlato
-import com.pad.dishmatch.model.AdjRestaurante
-import com.pad.dishmatch.model.Perfil
+import com.pad.dishmatch.features.miperfil.domain.model.AdjPersonas
+import com.pad.dishmatch.features.miperfil.domain.model.Perfil
+import com.pad.dishmatch.features.restaurantes.domain.model.AdjPlato
+import com.pad.dishmatch.features.restaurantes.domain.model.AdjRestaurante
 
 /**
  * Implementación del repositorio de "conocer gente".

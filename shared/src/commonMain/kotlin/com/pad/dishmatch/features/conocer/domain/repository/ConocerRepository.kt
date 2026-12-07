@@ -1,6 +1,6 @@
 package com.pad.dishmatch.features.conocer.domain.repository
 
-import com.pad.dishmatch.model.Perfil
+import com.pad.dishmatch.features.miperfil.domain.model.Perfil
 
 /**
  * Interfaz del repositorio de "conocer gente".

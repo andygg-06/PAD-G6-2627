@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pad.dishmatch.features.conocer.domain.usecase.ObtenerCandidatosUseCase
 import com.pad.dishmatch.features.conocer.domain.usecase.ProponerQuedadaUseCase
-import com.pad.dishmatch.model.Perfil
-import com.pad.dishmatch.model.Restaurante
+import com.pad.dishmatch.features.miperfil.domain.model.Perfil
+import com.pad.dishmatch.features.restaurantes.domain.model.Restaurante
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

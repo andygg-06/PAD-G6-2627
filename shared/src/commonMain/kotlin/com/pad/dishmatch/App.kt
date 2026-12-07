@@ -36,15 +36,15 @@ import com.pad.dishmatch.features.restaurantes.presentation.RecomendacionPlatoVi
 import com.pad.dishmatch.features.restaurantes.presentation.RestaurantesViewModel
 import com.pad.dishmatch.features.restaurantes.ui.RecomendacionPlatoScreenRoot
 import com.pad.dishmatch.features.restaurantes.ui.RestaurantesScreenRoot
-import com.pad.dishmatch.model.Perfil
-import com.pad.dishmatch.model.Restaurante
+import com.pad.dishmatch.features.miperfil.domain.model.Perfil
+import com.pad.dishmatch.features.restaurantes.domain.model.Restaurante
 
-import com.pad.dishmatch.ui.home.PaginaPrincipal
-import com.pad.dishmatch.ui.theme.TemaDishMatch
+import com.pad.dishmatch.features.home.presentation.PaginaPrincipal
+import com.pad.dishmatch.core.ui.theme.TemaDishMatch
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
-import com.pad.dishmatch.ui.language.LocalAppLocale
+import com.pad.dishmatch.core.ui.language.LocalAppLocale
 import androidx.compose.runtime.rememberCoroutineScope
 import com.pad.dishmatch.features.ajustes.domain.model.Idiomas
 import kotlinx.coroutines.launch

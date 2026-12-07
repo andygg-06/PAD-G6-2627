@@ -32,10 +32,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.pad.dishmatch.model.AdjPersonas
-import com.pad.dishmatch.model.AdjPlato
-import com.pad.dishmatch.model.AdjRestaurante
-import com.pad.dishmatch.model.Perfil
+import com.pad.dishmatch.features.miperfil.domain.model.AdjPersonas
+import com.pad.dishmatch.features.restaurantes.domain.model.AdjPlato
+import com.pad.dishmatch.features.restaurantes.domain.model.AdjRestaurante
+import com.pad.dishmatch.features.miperfil.domain.model.Perfil
 
 import dishmatch.shared.generated.resources.Res
 import dishmatch.shared.generated.resources.common_cancelar
@@ -44,7 +44,6 @@ import dishmatch.shared.generated.resources.common_volver
 import dishmatch.shared.generated.resources.perfil_biografia
 import dishmatch.shared.generated.resources.perfil_biografia_hint
 import dishmatch.shared.generated.resources.perfil_cerrar_sesion
-import dishmatch.shared.generated.resources.perfil_nombre
 import dishmatch.shared.generated.resources.perfil_seccion_basicos
 import dishmatch.shared.generated.resources.perfil_seccion_buscas
 import dishmatch.shared.generated.resources.perfil_seccion_dieta

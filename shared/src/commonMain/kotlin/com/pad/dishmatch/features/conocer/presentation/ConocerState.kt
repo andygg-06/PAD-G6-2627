@@ -1,8 +1,8 @@
 package com.pad.dishmatch.features.conocer.presentation
 
-import com.pad.dishmatch.model.AdjPersonas
-import com.pad.dishmatch.model.AdjPlato
-import com.pad.dishmatch.model.Perfil
+import com.pad.dishmatch.features.miperfil.domain.model.AdjPersonas
+import com.pad.dishmatch.features.restaurantes.domain.model.AdjPlato
+import com.pad.dishmatch.features.miperfil.domain.model.Perfil
 
 /**
  * Todo lo que la pantalla de "conocer gente" necesita para dibujarse.

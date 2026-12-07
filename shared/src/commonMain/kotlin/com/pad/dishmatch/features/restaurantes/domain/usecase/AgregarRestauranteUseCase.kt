@@ -1,7 +1,7 @@
 package com.pad.dishmatch.features.restaurantes.domain.usecase
 
 import com.pad.dishmatch.features.restaurantes.domain.repository.RestauranteRepository
-import com.pad.dishmatch.model.Restaurante
+import com.pad.dishmatch.features.restaurantes.domain.model.Restaurante
 
 /**
  * Caso de uso: dar de alta un local nuevo.

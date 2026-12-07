@@ -1,6 +1,6 @@
 package com.pad.dishmatch.features.autentificacion.presentation
 
-import com.pad.dishmatch.model.Perfil
+import com.pad.dishmatch.features.miperfil.domain.model.Perfil
 
 sealed interface AuthAction {
     data class IniciarSesion(val email: String, val password: String) : AuthAction

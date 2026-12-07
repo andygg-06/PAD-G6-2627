@@ -1,10 +1,9 @@
 package com.pad.dishmatch.features.restaurantes.presentation
 
-import com.pad.dishmatch.model.AdjPlato
-import com.pad.dishmatch.model.Perfil
-import com.pad.dishmatch.model.Plato
-import com.pad.dishmatch.model.Restaurante
-import org.jetbrains.compose.resources.stringResource
+import com.pad.dishmatch.features.restaurantes.domain.model.AdjPlato
+import com.pad.dishmatch.features.miperfil.domain.model.Perfil
+import com.pad.dishmatch.features.restaurantes.domain.model.Plato
+import com.pad.dishmatch.features.restaurantes.domain.model.Restaurante
 
 /** Lo que necesita la pantalla del plato recomendado. */
 data class RecomendacionPlatoState(

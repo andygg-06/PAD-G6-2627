@@ -1,9 +1,9 @@
 package com.pad.dishmatch.features.restaurantes.domain.usecase
 
 import com.pad.dishmatch.features.restaurantes.domain.repository.RestauranteRepository
-import com.pad.dishmatch.model.AdjRestaurante
-import com.pad.dishmatch.model.Perfil
-import com.pad.dishmatch.model.Restaurante
+import com.pad.dishmatch.features.restaurantes.domain.model.AdjRestaurante
+import com.pad.dishmatch.features.miperfil.domain.model.Perfil
+import com.pad.dishmatch.features.restaurantes.domain.model.Restaurante
 
 /**
  * Caso de uso: buscar locales aplicando los filtros de la pantalla.

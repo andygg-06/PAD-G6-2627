@@ -1,10 +1,10 @@
 package com.pad.dishmatch.features.conocer.domain.usecase
 
 import com.pad.dishmatch.features.conocer.domain.repository.ConocerRepository
-import com.pad.dishmatch.model.AdjPersonas
-import com.pad.dishmatch.model.AdjPlato
-import com.pad.dishmatch.model.Perfil
-import com.pad.dishmatch.model.Restaurante
+import com.pad.dishmatch.features.miperfil.domain.model.AdjPersonas
+import com.pad.dishmatch.features.restaurantes.domain.model.AdjPlato
+import com.pad.dishmatch.features.miperfil.domain.model.Perfil
+import com.pad.dishmatch.features.restaurantes.domain.model.Restaurante
 
 /**
  * Caso de uso: obtener las personas que se le van a enseñar al usuario.

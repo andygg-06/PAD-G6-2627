@@ -1,4 +1,6 @@
-package com.pad.dishmatch.model
+package com.pad.dishmatch.features.miperfil.domain.model
+import com.pad.dishmatch.features.restaurantes.domain.model.AdjPlato
+import com.pad.dishmatch.features.restaurantes.domain.model.AdjRestaurante
 import kotlinx.serialization.Serializable
 
 /* MODELO PRINCIPAL DEL USUARIO:

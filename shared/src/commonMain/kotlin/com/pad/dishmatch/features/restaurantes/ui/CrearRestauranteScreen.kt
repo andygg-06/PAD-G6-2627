@@ -30,10 +30,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.pad.dishmatch.model.AdjPlato
-import com.pad.dishmatch.model.AdjRestaurante
-import com.pad.dishmatch.model.Plato
-import com.pad.dishmatch.model.Restaurante
+import com.pad.dishmatch.features.restaurantes.domain.model.AdjPlato
+import com.pad.dishmatch.features.restaurantes.domain.model.AdjRestaurante
+import com.pad.dishmatch.features.restaurantes.domain.model.Plato
+import com.pad.dishmatch.features.restaurantes.domain.model.Restaurante
 
 import dishmatch.shared.generated.resources.Res
 import dishmatch.shared.generated.resources.common_cancelar
