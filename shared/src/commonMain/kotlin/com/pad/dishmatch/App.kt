@@ -1,6 +1,8 @@
 package com.pad.dishmatch
 
-import com.pad.dishmatch.features.miperfil.presentation.PerfilScreen
+import com.pad.dishmatch.features.miperfil.presentation.PerfilViewModel
+import com.pad.dishmatch.features.miperfil.ui.PerfilScreenRoot
+
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -47,6 +49,7 @@ import androidx.compose.runtime.key
 import com.pad.dishmatch.ui.language.LocalAppLocale
 import androidx.compose.runtime.rememberCoroutineScope
 import com.pad.dishmatch.features.ajustes.domain.model.Idiomas
+import com.pad.dishmatch.features.miperfil.ui.PerfilScreenRoot
 import kotlinx.coroutines.launch
 
 import dishmatch.shared.generated.resources.Res
@@ -59,7 +62,7 @@ import dishmatch.shared.generated.resources.notif_recordatorio_titulo
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.getString
 
-/** Sin espera: la confirmación tiene que salir en cuanto se guarda el plan. */
+/*la confirmación tiene que salir en cuanto se guarda el plan. */
 private const val SIN_RETRASO = 0L
 
 /**
@@ -322,18 +325,25 @@ fun App(
                                 onVolverClick = { volverAtras() }
                             )
 
-                            "perfil" -> PerfilScreen(
-                                perfil = perfil,
-                                onGuardar = { authViewModel.onAction(AuthAction.GuardarPerfil(it)) },
-                                onVolverClick = { volverAtras() },
-                                onCerrarSesion = {
-                                    authViewModel.onAction(AuthAction.CerrarSesion)
-                                    personaElegida = null
-                                    restauranteElegido = null
-                                    planPendiente = null
-                                    reiniciarA("login")
+                            "perfil" -> {
+                                val perfilViewModel = remember {
+                                    PerfilViewModel(
+                                        perfilInicial = perfil,
+                                        guardarPerfil = { authViewModel.onAction(AuthAction.GuardarPerfil(it)) }
+                                    )
                                 }
-                            )
+                                PerfilScreenRoot(
+                                    viewModel = perfilViewModel,
+                                    onVolverClick = { volverAtras() },
+                                    onCerrarSesion = {
+                                        authViewModel.onAction(AuthAction.CerrarSesion)
+                                        personaElegida = null
+                                        restauranteElegido = null
+                                        planPendiente = null
+                                        reiniciarA("login")
+                                    }
+                                )
+                            }
 
                             "restaurante" -> RestaurantesScreenRoot(
                                 viewModel = restaurantesViewModel,

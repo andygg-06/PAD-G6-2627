@@ -1,4 +1,4 @@
-package com.pad.dishmatch.features.miperfil.presentation
+package com.pad.dishmatch.features.miperfil.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,20 +23,19 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pad.dishmatch.features.miperfil.presentation.PerfilAction
+import com.pad.dishmatch.features.miperfil.presentation.PerfilState
+import com.pad.dishmatch.features.miperfil.presentation.PerfilViewModel
 import com.pad.dishmatch.model.AdjPersonas
 import com.pad.dishmatch.model.AdjPlato
 import com.pad.dishmatch.model.AdjRestaurante
-import com.pad.dishmatch.model.Perfil
-
 import dishmatch.shared.generated.resources.Res
 import dishmatch.shared.generated.resources.common_cancelar
 import dishmatch.shared.generated.resources.common_guardar
@@ -56,22 +55,36 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val MAX_BIO = 200
 
+// ScreenRoot: conecta el ViewModel con la pantalla y gestiona la navegación
+@Composable
+fun PerfilScreenRoot(
+    viewModel: PerfilViewModel,
+    onVolverClick: () -> Unit,
+    onCerrarSesion: () -> Unit
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    PerfilScreen(
+        state = state,
+        onAction = { action ->
+            when (action) {
+                is PerfilAction.Volver -> onVolverClick()
+                is PerfilAction.CerrarSesion -> onCerrarSesion()
+                is PerfilAction.Guardar -> { viewModel.onAction(action); onVolverClick() }
+                else -> viewModel.onAction(action)
+            }
+        }
+    )
+}
+
+//screen: solo lee el state y emite acciones, sin ningún mutableStateOf
 @Composable
 fun PerfilScreen(
-    perfil: Perfil,
-    onGuardar: (Perfil) -> Unit,
-    onVolverClick: () -> Unit,
-    onCerrarSesion: () -> Unit = {}
+    state: PerfilState,
+    onAction: (PerfilAction) -> Unit
 ) {
+    val perfil = state.perfil
 
-    //un único estado con todos los datos de perfil
-    // Se edita una copia y solo se guarda al pulsar el boton guardar
-    //asi solo un mutable state of
-    var borrador by remember { mutableStateOf(perfil) }
-
-
-    // Sin horizontalAlignment: todo alineado a la izquierda.
-    // Centrando cada fila, cada casilla quedaba a una sangria distinta.
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -79,7 +92,7 @@ fun PerfilScreen(
             .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        OutlinedButton(onClick = onVolverClick) {
+        OutlinedButton(onClick = { onAction(PerfilAction.Volver) }) {
             Text(stringResource(Res.string.common_volver))
         }
 
@@ -98,73 +111,65 @@ fun PerfilScreen(
         TituloSeccion(stringResource(Res.string.perfil_seccion_basicos))
 
         OutlinedTextField(
-            //se actualiza con copy creando nuevo perfil
-            value = borrador.nombre,
-            onValueChange = { borrador = borrador.copy(nombre = it) },
-            label = { Text("Nombre") },
+            value = perfil.nombre,
+            onValueChange = { onAction(PerfilAction.CambiarNombre(it)) },
+            label = { Text(text=stringResource(Res.string.perfil_nombre)
+
+            ) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
 
         OutlinedTextField(
-            value = borrador.biografia,
-            onValueChange = { if (it.length <= MAX_BIO) borrador = borrador.copy(biografia = it) },
-            supportingText = { Text("${borrador.biografia.length}/$MAX_BIO",
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.End) },
+            value = perfil.biografia,
+            onValueChange = { if (it.length <= MAX_BIO) onAction(PerfilAction.CambiarBiografia(it)) },
+            supportingText = {
+                Text(
+                    "${perfil.biografia.length}/$MAX_BIO",
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.End
+                )
+            },
             label = { Text(stringResource(Res.string.perfil_biografia)) },
             placeholder = { Text(stringResource(Res.string.perfil_biografia_hint)) },
-
             minLines = 3,
             modifier = Modifier.fillMaxWidth()
         )
 
         Seccion(stringResource(Res.string.perfil_seccion_dieta)) {
             for (opcion in AdjPlato.entries) {
-                FilaOpcion(stringResource(opcion.adj), opcion in borrador.dieta) { marcada ->
-                    borrador = borrador.copy(
-                        dieta = if (marcada) borrador.dieta + opcion else borrador.dieta - opcion
-                    )
+                FilaOpcion(stringResource(opcion.adj), opcion in perfil.dieta) {
+                    onAction(PerfilAction.AlternarDieta(opcion))
                 }
             }
         }
 
         Seccion(stringResource(Res.string.perfil_seccion_eres)) {
             for (opcion in AdjPersonas.entries) {
-                FilaOpcion(stringResource(opcion.adj), opcion in borrador.personalidad) { marcada ->
-                    borrador = borrador.copy(
-                        personalidad = if (marcada) borrador.personalidad + opcion else borrador.personalidad - opcion
-                    )
+                FilaOpcion(stringResource(opcion.adj), opcion in perfil.personalidad) {
+                    onAction(PerfilAction.AlternarPersonalidad(opcion))
                 }
             }
         }
 
         Seccion(stringResource(Res.string.perfil_seccion_buscas)) {
             for (opcion in AdjPersonas.entries) {
-                FilaOpcion(stringResource(opcion.adj), opcion in borrador.busco) { marcada ->
-                    borrador = borrador.copy(
-                        busco = if (marcada) borrador.busco + opcion else borrador.busco - opcion
-                    )
+                FilaOpcion(stringResource(opcion.adj), opcion in perfil.busco) {
+                    onAction(PerfilAction.AlternarBusco(opcion))
                 }
             }
         }
 
         Seccion(stringResource(Res.string.perfil_seccion_restaurantes)) {
             for (opcion in AdjRestaurante.entries) {
-                FilaOpcion(stringResource(opcion.adj), opcion in borrador.estilosRestaurante) { marcada ->
-                    borrador = borrador.copy(
-                        estilosRestaurante = if (marcada) borrador.estilosRestaurante + opcion
-                        else borrador.estilosRestaurante - opcion
-                    )
+                FilaOpcion(stringResource(opcion.adj), opcion in perfil.estilosRestaurante) {
+                    onAction(PerfilAction.AlternarEstilo(opcion))
                 }
             }
         }
 
         Button(
-            //mucho mas corto ahora sin actualizar cada
-            //parametro por separado
-            onClick = { onGuardar(borrador);
-                onVolverClick() },
+            onClick = { onAction(PerfilAction.Guardar) },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(50.dp)
@@ -173,7 +178,7 @@ fun PerfilScreen(
         }
 
         TextButton(
-            onClick = onVolverClick,
+            onClick = { onAction(PerfilAction.Volver) },
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(stringResource(Res.string.common_cancelar))
@@ -182,7 +187,7 @@ fun PerfilScreen(
         HorizontalDivider()
 
         TextButton(
-            onClick = onCerrarSesion,
+            onClick = { onAction(PerfilAction.CerrarSesion) },
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(
@@ -205,7 +210,7 @@ private fun TituloSeccion(titulo: String) {
     )
 }
 
-/** Titulo de seccion y las casillas agrupadas dentro de una tarjeta */
+/**titulo de seccion y las casillas agrupadas dentro de una tarjeta */
 @Composable
 private fun Seccion(titulo: String, contenido: @Composable () -> Unit) {
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -224,7 +229,7 @@ private fun Seccion(titulo: String, contenido: @Composable () -> Unit) {
     }
 }
 
-/** Una casilla: se puede pulsar toda la fila, no solo el cuadradito */
+/**una casilla: se puede pulsar toda la fila, no solo el cuadradito*/
 @Composable
 private fun FilaOpcion(
     texto: String,
