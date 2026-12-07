@@ -1,66 +1,64 @@
 package com.pad.dishmatch
 
-import com.pad.dishmatch.features.miperfil.presentation.PerfilViewModel
-import com.pad.dishmatch.features.miperfil.ui.PerfilScreenRoot
-
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.pad.dishmatch.core.ui.language.LocalAppLocale
+import com.pad.dishmatch.core.ui.theme.TemaDishMatch
 import com.pad.dishmatch.di.AppContainer
 import com.pad.dishmatch.di.DefaultAppContainer
+import com.pad.dishmatch.features.ajustes.domain.model.Idiomas
 import com.pad.dishmatch.features.ajustes.presentation.AjustesViewModel
 import com.pad.dishmatch.features.ajustes.ui.AjustesScreenRoot
 import com.pad.dishmatch.features.autentificacion.presentation.AuthAction
 import com.pad.dishmatch.features.autentificacion.presentation.AuthViewModel
 import com.pad.dishmatch.features.autentificacion.ui.LoginScreen
 import com.pad.dishmatch.features.autentificacion.ui.RegistroScreen
-import com.pad.dishmatch.features.calendario.ui.CalendarioScreenRoot
 import com.pad.dishmatch.features.calendario.presentation.CalendarioViewModel
+import com.pad.dishmatch.features.calendario.ui.CalendarioScreenRoot
 import com.pad.dishmatch.features.conocer.presentation.ConocerViewModel
 import com.pad.dishmatch.features.conocer.ui.ConocerScreenRoot
+import com.pad.dishmatch.features.home.presentation.PaginaPrincipal
 import com.pad.dishmatch.features.mapa.presentation.MapaViewModel
 import com.pad.dishmatch.features.mapa.ui.MapaScreenRoot
-import com.pad.dishmatch.features.restaurantes.ui.CrearRestauranteScreen
+import com.pad.dishmatch.features.miperfil.domain.model.Perfil
+import com.pad.dishmatch.features.miperfil.presentation.PerfilViewModel
+import com.pad.dishmatch.features.miperfil.ui.PerfilScreenRoot
+import com.pad.dishmatch.features.restaurantes.domain.model.Restaurante
 import com.pad.dishmatch.features.restaurantes.presentation.RecomendacionPlatoViewModel
 import com.pad.dishmatch.features.restaurantes.presentation.RestaurantesViewModel
+import com.pad.dishmatch.features.restaurantes.ui.CrearRestauranteScreen
 import com.pad.dishmatch.features.restaurantes.ui.RecomendacionPlatoScreenRoot
 import com.pad.dishmatch.features.restaurantes.ui.RestaurantesScreenRoot
-import com.pad.dishmatch.features.miperfil.domain.model.Perfil
-import com.pad.dishmatch.features.restaurantes.domain.model.Restaurante
-
-import com.pad.dishmatch.features.home.presentation.PaginaPrincipal
-import com.pad.dishmatch.core.ui.theme.TemaDishMatch
-
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.key
-import com.pad.dishmatch.core.ui.language.LocalAppLocale
-import androidx.compose.runtime.rememberCoroutineScope
-import com.pad.dishmatch.features.ajustes.domain.model.Idiomas
-import com.pad.dishmatch.features.miperfil.ui.PerfilScreenRoot
-import kotlinx.coroutines.launch
-
 import dishmatch.shared.generated.resources.Res
 import dishmatch.shared.generated.resources.app_plan_pendiente
 import dishmatch.shared.generated.resources.notif_confirmacion_titulo
 import dishmatch.shared.generated.resources.notif_plan_mensaje
 import dishmatch.shared.generated.resources.notif_recordatorio_mensaje
 import dishmatch.shared.generated.resources.notif_recordatorio_titulo
-
-import org.jetbrains.compose.resources.stringResource
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 
 /*la confirmación tiene que salir en cuanto se guarda el plan. */
 private const val SIN_RETRASO = 0L
@@ -70,6 +68,11 @@ private const val SIN_RETRASO = 0L
  *   defecto para que escritorio y web no tengan que construirlo; en Android lo
  *   pasa MainActivity, que es la dueña del ciclo de vida.
  */
+
+@Composable
+private fun ConIdioma(idioma: Any, contenido: @Composable () -> Unit) {
+    key(idioma) { contenido() }
+}
 @Composable
 @Preview
 fun App(
@@ -109,40 +112,43 @@ fun App(
                     val authState by authViewModel.state.collectAsStateWithLifecycle()
                     val cuenta = authState.cuenta
 
-                    // Pila de navegacion (Backstack LIFO)
-                    val pilaNavegacion = remember {
-                        mutableStateListOf("login")
-                    }
-                    val pantallaActual = pilaNavegacion.lastOrNull() ?: "principal"
+                    // NavController: guarda la pila y ofrece navigate / popBackStack
+                    val navController = rememberNavController()
+                    val entradaActual by navController.currentBackStackEntryAsState()
 
-                    fun navegarA(pantalla: String) {
-                        pilaNavegacion.add(pantalla)
-                    }
-
-                    fun volverAtras() {
-                        if (pilaNavegacion.size > 1) {
-                            pilaNavegacion.removeAt(pilaNavegacion.lastIndex)
+                    fun navegarA(ruta: Route) { navController.navigate(ruta) }
+                    fun volverAtras() { navController.popBackStack() }
+                    fun reiniciarA(ruta: Route) {
+                        navController.navigate(ruta) {
+                            popUpTo(navController.graph.id) { inclusive = true }
                         }
                     }
 
-                    fun reiniciarA(pantalla: String) {
-                        pilaNavegacion.clear()
-                        pilaNavegacion.add(pantalla)
-                    }
+// Dónde estamos ahora (null hasta que el NavHost se dibuja por primera vez)
+                    val destino = entradaActual?.destination
+                    val enRegistro = destino?.hasRoute<Route.Registro>() == true
+                    val enLoginORegistro = enRegistro || destino?.hasRoute<Route.Login>() == true
 
-                    // Entrar y registrarse ya no son inmediatos, así que la navegación
-                    // reacciona a que aparezca una cuenta en vez de hacerse dentro de
-                    // la lambda de la pantalla
-                    LaunchedEffect(cuenta) {
-                        if (cuenta != null && (pantallaActual == "login" || pantallaActual == "registro")) {
-                            // Quien acaba de registrarse va a rellenar su perfil
-                            reiniciarA(if (pantallaActual == "registro") "perfil" else "principal")
+// Al aparecer una cuenta, salimos del login/registro.
+// Quien acaba de registrarse va a rellenar su perfil
+                    LaunchedEffect(cuenta, enLoginORegistro) {
+                        if (cuenta != null && enLoginORegistro) {
+                            reiniciarA(if (enRegistro) Route.Perfil else Route.Principal)
                         }
                     }
 
-                    LaunchedEffect(toScreen, cuenta) {
-                        if (cuenta != null) toScreen?.let {
-                            navegarA(it)
+// Notificación con la app ya abierta: traduce el texto a una ruta
+                    LaunchedEffect(toScreen, cuenta, entradaActual) {
+                        if (cuenta != null && entradaActual != null) toScreen?.let { nombre ->
+                            val ruta: Route? = when (nombre) {
+                                "calendario" -> Route.Calendario
+                                "mapa" -> Route.Mapa
+                                "ajustes" -> Route.Ajustes
+                                "perfil" -> Route.Perfil
+                                "principal" -> Route.Principal
+                                else -> null
+                            }
+                            if (ruta != null) navegarA(ruta)
                             onPantallaAbierta()
                         }
                     }
@@ -197,135 +203,144 @@ fun App(
                     // LaunchedEffect de arriba mueve la pila: sin esta segunda
                     // condición, en ese frame se dibuja el login y se ve un parpadeo
                     // antes de entrar
-                    val sesionAbiertaPeroTodaviaEnLogin = cuenta != null &&
-                            (pantallaActual == "login" || pantallaActual == "registro")
-
-                    if (authState.comprobandoSesion || sesionAbiertaPeroTodaviaEnLogin) {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
+                    if (authState.comprobandoSesion) {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             CircularProgressIndicator()
                         }
                         return@Surface
                     }
 
-                    key(idioma) {
-                        when (pantallaActual) {
-                            "login" -> LoginScreen(
-                                state = authState,
-                                onAction = authViewModel::onAction,
-                                onIrRegistro = {
-                                    authViewModel.onAction(AuthAction.LimpiarError)
-                                    navegarA("registro")
-                                }
-                            )
+                   
 
-                            "registro" -> RegistroScreen(
-                                state = authState,
-                                onAction = authViewModel::onAction,
-                                onVolverLogin = {
-                                    authViewModel.onAction(AuthAction.LimpiarError)
-                                    volverAtras()
-                                }
-                            )
+                    NavHost(
+                        navController = navController,
+                        startDestination = if (cuenta != null) Route.Principal else Route.Login
+                    ) {
+                        composable<Route.Login> {
+                            ConIdioma(idioma) {
+                                LoginScreen(
+                                    state = authState,
+                                    onAction = authViewModel::onAction,
+                                    onIrRegistro = {
+                                        authViewModel.onAction(AuthAction.LimpiarError)
+                                        navegarA(Route.Registro)
+                                    }
+                                )
+                            }
+                        }
 
-                            "principal" -> PaginaPrincipal(
-                                proximaCita = calendarioState.todasLasCitas.firstOrNull(),
-                                onIrCalendario = { navegarA("calendario") },
-                                onIrMapa = { navegarA("mapa") },
-                                onIrAjustes = { navegarA("ajustes") },
-                                onIrPerfil = { navegarA("perfil") },
-                                onIrConocer = {
-                                    personaElegida = null; restauranteElegido =
-                                    null; navegarA("conocer")
-                                },
-                                onIrRestaurante = {
-                                    personaElegida = null; restauranteElegido =
-                                    null; navegarA("restaurante")
-                                }
-                            )
+                        composable<Route.Registro> {
+                            ConIdioma(idioma) {
+                                RegistroScreen(
+                                    state = authState,
+                                    onAction = authViewModel::onAction,
+                                    onVolverLogin = {
+                                        authViewModel.onAction(AuthAction.LimpiarError)
+                                        volverAtras()
+                                    }
+                                )
+                            }
+                        }
 
-                            "calendario" -> CalendarioScreenRoot(
-                                viewModel = calendarioViewModel,
-                                onVolverClick = {
-                                    planPendiente = null
-                                    volverAtras()
-                                },
-                                textoPlanPendiente = planPendiente?.let { (p, r) ->
-                                    stringResource(Res.string.app_plan_pendiente, p.nombre, r.nom)
-                                },
-                                onGuardarPlan = { dia, mes, anio, horaElegida ->
-                                    val plan = planPendiente
-                                    if (plan != null) {
-                                        calendarioViewModel.guardarPlan(
-                                            personaNombre = plan.first.nombre,
-                                            restauranteNombre = plan.second.nom,
-                                            ubicacion = plan.second.ubicacion,
-                                            dia = dia,
-                                            mes = mes,
-                                            anio = anio,
-                                            hora = horaElegida,
-                                            // Solo si la cita se ha guardado de verdad: así no
-                                            // se programa un aviso de un plan que no existe
-                                            onGuardado = { segundosHastaElAviso ->
-                                                // Solo si el usuario quiere avisos de citas
-                                                if (ajustesState.ajustes.avisosCitas) {
+                        composable<Route.Principal> {
+                            ConIdioma(idioma) {
+                                PaginaPrincipal(
+                                    proximaCita = calendarioState.todasLasCitas.firstOrNull(),
+                                    onIrCalendario = { navegarA(Route.Calendario) },
+                                    onIrMapa = { navegarA(Route.Mapa) },
+                                    onIrAjustes = { navegarA(Route.Ajustes) },
+                                    onIrPerfil = { navegarA(Route.Perfil) },
+                                    onIrConocer = {
+                                        personaElegida = null
+                                        restauranteElegido = null
+                                        navegarA(Route.Conocer)
+                                    },
+                                    onIrRestaurante = {
+                                        personaElegida = null
+                                        restauranteElegido = null
+                                        navegarA(Route.Restaurantes)
+                                    }
+                                )
+                            }
+                        }
 
-                                                    // Dos avisos con dos propósitos: la
-                                                    // confirmación sale enseguida y dice que
-                                                    // el plan ha quedado guardado
-                                                    scope.launch {
-                                                        onProgramarRecordatorio(
-                                                            getString(Res.string.notif_confirmacion_titulo),
-                                                            getString(
-                                                                Res.string.notif_plan_mensaje,
-                                                                plan.first.nombre,
-                                                                plan.second.nom,
-                                                                dia,
-                                                                horaElegida
-                                                            ),
-                                                            SIN_RETRASO
-                                                        )
-
-                                                        // Y el recordatorio, que llega media hora
-                                                        // antes. Llega null si la cita no admite
-                                                        // aviso: entonces solo va la confirmación
-                                                        if (segundosHastaElAviso != null) {
+                        composable<Route.Calendario> {
+                            ConIdioma(idioma) {
+                                CalendarioScreenRoot(
+                                    viewModel = calendarioViewModel,
+                                    onVolverClick = {
+                                        planPendiente = null
+                                        volverAtras()
+                                    },
+                                    textoPlanPendiente = planPendiente?.let { (p, r) ->
+                                        stringResource(Res.string.app_plan_pendiente, p.nombre, r.nom)
+                                    },
+                                    onGuardarPlan = { dia, mes, anio, horaElegida ->
+                                        val plan = planPendiente
+                                        if (plan != null) {
+                                            calendarioViewModel.guardarPlan(
+                                                personaNombre = plan.first.nombre,
+                                                restauranteNombre = plan.second.nom,
+                                                ubicacion = plan.second.ubicacion,
+                                                dia = dia,
+                                                mes = mes,
+                                                anio = anio,
+                                                hora = horaElegida,
+                                                onGuardado = { segundosHastaElAviso ->
+                                                    if (ajustesState.ajustes.avisosCitas) {
+                                                        scope.launch {
                                                             onProgramarRecordatorio(
-                                                                getString(Res.string.notif_recordatorio_titulo),
+                                                                getString(Res.string.notif_confirmacion_titulo),
                                                                 getString(
-                                                                    Res.string.notif_recordatorio_mensaje,
-                                                                    plan.first.nombre,
-                                                                    plan.second.nom,
-                                                                    horaElegida
+                                                                    Res.string.notif_plan_mensaje,
+                                                                    plan.first.nombre, plan.second.nom, dia, horaElegida
                                                                 ),
-                                                                segundosHastaElAviso
+                                                                SIN_RETRASO
                                                             )
+                                                            if (segundosHastaElAviso != null) {
+                                                                onProgramarRecordatorio(
+                                                                    getString(Res.string.notif_recordatorio_titulo),
+                                                                    getString(
+                                                                        Res.string.notif_recordatorio_mensaje,
+                                                                        plan.first.nombre, plan.second.nom, horaElegida
+                                                                    ),
+                                                                    segundosHastaElAviso
+                                                                )
+                                                            }
                                                         }
                                                     }
+                                                    planPendiente = null
+                                                    personaElegida = null
+                                                    restauranteElegido = null
+                                                    reiniciarA(Route.Principal)
                                                 }
-                                                planPendiente = null
-                                                personaElegida = null
-                                                restauranteElegido = null
-                                                reiniciarA("principal")
-                                            }
-                                        )
+                                            )
+                                        }
                                     }
-                                }
-                            )
+                                )
+                            }
+                        }
 
-                            "mapa" -> MapaScreenRoot(
-                                viewModel = mapaViewModel,
-                                onVolverClick = { volverAtras() }
-                            )
+                        composable<Route.Mapa> {
+                            ConIdioma(idioma) {
+                                MapaScreenRoot(
+                                    viewModel = mapaViewModel,
+                                    onVolverClick = { volverAtras() }
+                                )
+                            }
+                        }
 
-                            "ajustes" -> AjustesScreenRoot(
-                                viewModel = ajustesViewModel,
-                                onVolverClick = { volverAtras() }
-                            )
+                        composable<Route.Ajustes> {
+                            ConIdioma(idioma) {
+                                AjustesScreenRoot(
+                                    viewModel = ajustesViewModel,
+                                    onVolverClick = { volverAtras() }
+                                )
+                            }
+                        }
 
-                            "perfil" -> {
+                        composable<Route.Perfil> {
+                            ConIdioma(idioma) {
                                 val perfilViewModel = remember {
                                     PerfilViewModel(
                                         perfilInicial = perfil,
@@ -340,82 +355,91 @@ fun App(
                                         personaElegida = null
                                         restauranteElegido = null
                                         planPendiente = null
-                                        reiniciarA("login")
+                                        reiniciarA(Route.Login)
                                     }
                                 )
                             }
+                        }
 
-                            "restaurante" -> RestaurantesScreenRoot(
-                                viewModel = restaurantesViewModel,
-                                miPerfil = perfil,
-                                persona = personaElegida,
-                                onVolverClick = {
-                                    personaElegida = null
-                                    volverAtras()
-                                },
-                                onCrearRestauranteClick = { navegarA("crear_restaurante") },
-                                onElegir = { r, luegoPersona ->
-                                    restauranteElegido = r
-                                    val p = personaElegida
-                                    if (p != null) {
-                                        navegarA("recomendacion")
-                                    } else if (luegoPersona) {
-                                        navegarA("conocer")
-                                    } else {
-                                        navegarA("recomendacion")
+                        composable<Route.Restaurantes> {
+                            ConIdioma(idioma) {
+                                RestaurantesScreenRoot(
+                                    viewModel = restaurantesViewModel,
+                                    miPerfil = perfil,
+                                    persona = personaElegida,
+                                    onVolverClick = {
+                                        personaElegida = null
+                                        volverAtras()
+                                    },
+                                    onCrearRestauranteClick = { navegarA(Route.CrearRestaurante) },
+                                    onElegir = { r, luegoPersona ->
+                                        restauranteElegido = r
+                                        if (personaElegida != null) {
+                                            navegarA(Route.Recomendacion)
+                                        } else if (luegoPersona) {
+                                            navegarA(Route.Conocer)
+                                        } else {
+                                            navegarA(Route.Recomendacion)
+                                        }
                                     }
-                                }
-                            )
+                                )
+                            }
+                        }
 
-                            "crear_restaurante" -> CrearRestauranteScreen(
-                                onVolverClick = { volverAtras() },
-                                onGuardarRestaurante = { nuevo ->
-                                    // El alta pasa por el ViewModel: App ya no toca datos
-                                    restaurantesViewModel.agregarRestaurante(nuevo)
-                                    volverAtras()
-                                }
-                            )
-
-                            "conocer" -> ConocerScreenRoot(
-                                viewModel = conocerViewModel,
-                                miPerfil = perfil,
-                                restaurante = restauranteElegido,
-                                onVolverClick = {
-                                    restauranteElegido = null
-                                    volverAtras()
-                                },
-                                onQuedar = { p ->
-                                    personaElegida = p
-                                    val r = restauranteElegido
-                                    if (r != null) {
-                                        navegarA("recomendacion")
-                                    } else {
-                                        navegarA("restaurante")
+                        composable<Route.CrearRestaurante> {
+                            ConIdioma(idioma) {
+                                CrearRestauranteScreen(
+                                    onVolverClick = { volverAtras() },
+                                    onGuardarRestaurante = { nuevo ->
+                                        restaurantesViewModel.agregarRestaurante(nuevo)
+                                        volverAtras()
                                     }
-                                }
-                            )
+                                )
+                            }
+                        }
 
-                            "recomendacion" -> RecomendacionPlatoScreenRoot(
-                                viewModel = recomendacionViewModel,
-                                miPerfil = perfil,
-                                persona = personaElegida,
-                                restaurante = restauranteElegido,
-                                onVolverClick = {
-                                    volverAtras()
-                                },
-                                onConfirmarPlan = {
-                                    val p = personaElegida
-                                    val r = restauranteElegido
-                                    if (p != null && r != null) {
-                                        planPendiente = p to r
-                                        navegarA("calendario")
-                                    } else {
-                                        reiniciarA("principal")
+                        composable<Route.Conocer> {
+                            ConIdioma(idioma) {
+                                ConocerScreenRoot(
+                                    viewModel = conocerViewModel,
+                                    miPerfil = perfil,
+                                    restaurante = restauranteElegido,
+                                    onVolverClick = {
+                                        restauranteElegido = null
+                                        volverAtras()
+                                    },
+                                    onQuedar = { p ->
+                                        personaElegida = p
+                                        if (restauranteElegido != null) {
+                                            navegarA(Route.Recomendacion)
+                                        } else {
+                                            navegarA(Route.Restaurantes)
+                                        }
                                     }
-                                }
-                            )
+                                )
+                            }
+                        }
 
-                            else -> Unit
+                        composable<Route.Recomendacion> {
+                            ConIdioma(idioma) {
+                                RecomendacionPlatoScreenRoot(
+                                    viewModel = recomendacionViewModel,
+                                    miPerfil = perfil,
+                                    persona = personaElegida,
+                                    restaurante = restauranteElegido,
+                                    onVolverClick = { volverAtras() },
+                                    onConfirmarPlan = {
+                                        val p = personaElegida
+                                        val r = restauranteElegido
+                                        if (p != null && r != null) {
+                                            planPendiente = p to r
+                                            navegarA(Route.Calendario)
+                                        } else {
+                                            reiniciarA(Route.Principal)
+                                        }
+                                    }
+                                )
+                            }
                         }
                     }
                 }
