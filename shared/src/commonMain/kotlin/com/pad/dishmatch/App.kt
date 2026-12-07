@@ -47,6 +47,7 @@ import com.pad.dishmatch.ui.language.LocalAppLocale
 import androidx.compose.runtime.rememberCoroutineScope
 import com.pad.dishmatch.features.ajustes.domain.model.Idiomas
 import kotlinx.coroutines.launch
+
 import dishmatch.shared.generated.resources.Res
 import dishmatch.shared.generated.resources.app_plan_pendiente
 import dishmatch.shared.generated.resources.notif_confirmacion_titulo
