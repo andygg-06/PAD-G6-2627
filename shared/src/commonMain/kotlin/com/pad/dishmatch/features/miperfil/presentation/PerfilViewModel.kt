@@ -1,7 +1,7 @@
 package com.pad.dishmatch.features.miperfil.presentation
 
 import androidx.lifecycle.ViewModel
-import com.pad.dishmatch.model.Perfil
+import com.pad.dishmatch.features.miperfil.domain.model.Perfil
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update

@@ -1,8 +1,8 @@
 package com.pad.dishmatch.features.miperfil.presentation
 
-import com.pad.dishmatch.model.AdjPersonas
-import com.pad.dishmatch.model.AdjPlato
-import com.pad.dishmatch.model.AdjRestaurante
+import com.pad.dishmatch.features.miperfil.domain.model.AdjPersonas
+import com.pad.dishmatch.features.restaurantes.domain.model.AdjPlato
+import com.pad.dishmatch.features.restaurantes.domain.model.AdjRestaurante
 
 //catálogo de todo lo que el usuario puede hacer en esta pantalla
 sealed interface PerfilAction {
