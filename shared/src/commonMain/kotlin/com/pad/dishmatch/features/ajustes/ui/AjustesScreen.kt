@@ -30,6 +30,16 @@ import com.pad.dishmatch.features.ajustes.domain.model.Idiomas
 import com.pad.dishmatch.features.ajustes.presentation.AjustesAction
 import com.pad.dishmatch.features.ajustes.presentation.AjustesState
 import com.pad.dishmatch.features.ajustes.presentation.AjustesViewModel
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 
 import dishmatch.shared.generated.resources.Res
 import dishmatch.shared.generated.resources.ajustes_idioma
@@ -135,7 +145,11 @@ fun AjustesScreen(
                             Column {
                                 Text(stringResource(Res.string.ajustes_idioma), fontWeight = FontWeight.SemiBold)
                             }
-                            val idiomaActual = Idiomas.normalizar(state.ajustes.idioma)
+                            SelectorIdioma(
+                                actual = Idiomas.normalizar(state.ajustes.idioma),
+                                onSeleccionar = { onAction(AjustesAction.CambiarIdioma(it)) }
+                            )
+                            /*val idiomaActual = Idiomas.normalizar(state.ajustes.idioma)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 for (codigo in Idiomas.soportados) {
                                     FilterChip(
@@ -144,7 +158,7 @@ fun AjustesScreen(
                                         label = { Text(codigo.uppercase()) }
                                     )
                                 }
-                            }
+                            }*/
                         }
                     }
                 }
@@ -214,4 +228,53 @@ fun AjustesScreen(
             }
         }
     }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SelectorIdioma(
+    actual: String,
+    onSeleccionar: (String) -> Unit
+) {
+    // Estado puramente visual: si el menú está abierto o no.
+    // Vive aquí porque a nadie más le importa (igual que el texto del login).
+    var expandido by remember { mutableStateOf(false) }
+
+    ExposedDropdownMenuBox(
+        expanded = expandido,
+        onExpandedChange = { expandido = it },
+        modifier = Modifier.width(150.dp)
+    ) {
+        OutlinedTextField(
+            value = nombreIdioma(actual),
+            onValueChange = {},          // no se puede escribir
+            readOnly = true,
+            singleLine = true,
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandido) },
+            modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+        )
+        ExposedDropdownMenu(
+            expanded = expandido,
+            onDismissRequest = { expandido = false }
+        ) {
+            for (codigo in Idiomas.soportados) {
+                DropdownMenuItem(
+                    text = { Text(nombreIdioma(codigo)) },
+                    onClick = {
+                        onSeleccionar(codigo)
+                        expandido = false
+                    }
+                )
+            }
+        }
+    }
+}
+
+// Cada idioma se muestra con su propio nombre, sin traducir:
+// así un usuario perdido en un idioma que no entiende sigue encontrando el suyo.
+private fun nombreIdioma(codigo: String): String = when (codigo) {
+    Idiomas.ES -> "Español"
+    Idiomas.EN -> "English"
+    Idiomas.IT -> "Italiano"
+    else -> codigo.uppercase()
 }
