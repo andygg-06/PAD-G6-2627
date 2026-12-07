@@ -34,9 +34,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pad.dishmatch.features.restaurantes.presentation.RestaurantesAction
 import com.pad.dishmatch.features.restaurantes.presentation.RestaurantesState
 import com.pad.dishmatch.features.restaurantes.presentation.RestaurantesViewModel
-import com.pad.dishmatch.model.AdjRestaurante
-import com.pad.dishmatch.model.Perfil
-import com.pad.dishmatch.model.Restaurante
+import com.pad.dishmatch.features.restaurantes.domain.model.AdjRestaurante
+import com.pad.dishmatch.features.miperfil.domain.model.Perfil
+import com.pad.dishmatch.features.restaurantes.domain.model.Restaurante
 
 import dishmatch.shared.generated.resources.Res
 import dishmatch.shared.generated.resources.common_volver

@@ -1,8 +1,8 @@
 package com.pad.dishmatch.features.restaurantes.presentation
 
-import com.pad.dishmatch.model.AdjRestaurante
-import com.pad.dishmatch.model.Perfil
-import com.pad.dishmatch.model.Restaurante
+import com.pad.dishmatch.features.restaurantes.domain.model.AdjRestaurante
+import com.pad.dishmatch.features.miperfil.domain.model.Perfil
+import com.pad.dishmatch.features.restaurantes.domain.model.Restaurante
 
 /**
  * Todo lo que la pantalla de locales necesita para dibujarse: los filtros tal

@@ -7,7 +7,7 @@ import com.pad.dishmatch.features.autentificacion.domain.usecase.CerrarSesionUse
 import com.pad.dishmatch.features.autentificacion.domain.usecase.IniciarSesionUseCase
 import com.pad.dishmatch.features.autentificacion.domain.usecase.ObtenerCuentaActualUseCase
 import com.pad.dishmatch.features.autentificacion.domain.usecase.RegistrarUseCase
-import com.pad.dishmatch.model.Perfil
+import com.pad.dishmatch.features.miperfil.domain.model.Perfil
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

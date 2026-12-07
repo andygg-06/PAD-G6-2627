@@ -1,4 +1,4 @@
-package com.pad.dishmatch.ui.language
+package com.pad.dishmatch.core.ui.language
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ProvidedValue

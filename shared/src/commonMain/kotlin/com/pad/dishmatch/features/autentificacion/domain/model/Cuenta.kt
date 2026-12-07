@@ -1,6 +1,6 @@
 package com.pad.dishmatch.features.autentificacion.domain.model
 
-import com.pad.dishmatch.model.Perfil
+import com.pad.dishmatch.features.miperfil.domain.model.Perfil
 import kotlinx.serialization.Serializable
 
 /**

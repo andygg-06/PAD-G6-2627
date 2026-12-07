@@ -1,4 +1,6 @@
-package com.pad.dishmatch.model
+package com.pad.dishmatch.features.restaurantes.domain.model
+
+import com.pad.dishmatch.features.restaurantes.domain.model.AdjRestaurante
 
 class Restaurante(
     val nom:String,

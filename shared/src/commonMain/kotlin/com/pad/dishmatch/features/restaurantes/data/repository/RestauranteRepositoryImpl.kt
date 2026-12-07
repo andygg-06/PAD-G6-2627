@@ -1,10 +1,10 @@
 package com.pad.dishmatch.features.restaurantes.data.repository
 
 import com.pad.dishmatch.features.restaurantes.domain.repository.RestauranteRepository
-import com.pad.dishmatch.model.AdjPlato
-import com.pad.dishmatch.model.AdjRestaurante
-import com.pad.dishmatch.model.Plato
-import com.pad.dishmatch.model.Restaurante
+import com.pad.dishmatch.features.restaurantes.domain.model.AdjPlato
+import com.pad.dishmatch.features.restaurantes.domain.model.AdjRestaurante
+import com.pad.dishmatch.features.restaurantes.domain.model.Plato
+import com.pad.dishmatch.features.restaurantes.domain.model.Restaurante
 
 /**
  * Implementación del repositorio de locales.

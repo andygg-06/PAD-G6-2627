@@ -1,6 +1,6 @@
 package com.pad.dishmatch.features.restaurantes.domain.repository
 
-import com.pad.dishmatch.model.Restaurante
+import com.pad.dishmatch.features.restaurantes.domain.model.Restaurante
 
 /**
  * Interfaz del repositorio de locales.

@@ -1,4 +1,4 @@
-package com.pad.dishmatch.ui.home
+package com.pad.dishmatch.features.home.presentation
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -52,7 +52,6 @@ import dishmatch.shared.generated.resources.ic_perfil
 import dishmatch.shared.generated.resources.ic_personas
 import dishmatch.shared.generated.resources.ic_restaurante
 import dishmatch.shared.generated.resources.logo
-
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -134,13 +133,21 @@ fun PaginaPrincipal(
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = stringResource(Res.string.home_cita_fecha, proximaCita.diaMes, proximaCita.hora),
+                            text = stringResource(
+                                Res.string.home_cita_fecha,
+                                proximaCita.diaMes,
+                                proximaCita.hora
+                            ),
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         Text(
-                            text = stringResource(Res.string.home_cita_con, proximaCita.personaNombre, proximaCita.restauranteNombre),
+                            text = stringResource(
+                                Res.string.home_cita_con,
+                                proximaCita.personaNombre,
+                                proximaCita.restauranteNombre
+                            ),
                             fontSize = 13.sp,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
@@ -263,7 +270,7 @@ private fun AccionPrincipal(
 /** Tarjeta pequena de la fila de abajo */
 @Composable
 private fun AccesoRapido(
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier.Companion,
     titulo: String,
     imagen: DrawableResource,
     onClick: () -> Unit

@@ -183,7 +183,7 @@
     <string name="crear_error_datos">Por favor, introduce el nombre y la ubicación del restaurante.</string>
     <string name="crear_error_sin_platos">Añade al menos un plato a la carta del restaurante.</string>
 
-    <!-- ===================== model/Preferencias.kt (enums) ===================== -->
+    <!-- ===================== (enums) ===================== -->
     <!-- AdjPersonas -->
     <string name="adj_persona_fiestero">Fiestero</string>
     <string name="adj_persona_alto">Alto</string>

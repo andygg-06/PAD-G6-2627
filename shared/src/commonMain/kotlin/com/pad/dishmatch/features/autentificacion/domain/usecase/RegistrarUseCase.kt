@@ -3,7 +3,7 @@ package com.pad.dishmatch.features.autentificacion.domain.usecase
 import com.pad.dishmatch.core.seguridad.Passwords
 import com.pad.dishmatch.features.autentificacion.domain.model.Cuenta
 import com.pad.dishmatch.features.autentificacion.domain.repository.AuthRepository
-import com.pad.dishmatch.model.Perfil
+import com.pad.dishmatch.features.miperfil.domain.model.Perfil
 
 /**
  * Caso de uso: crear una cuenta nueva y dejarla con la sesión abierta.
