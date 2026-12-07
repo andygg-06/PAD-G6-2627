@@ -124,6 +124,9 @@ fun CalendarioScreen(
     onGuardarPlan: (dia: Int, mes: Int, anio: Int, hora: String) -> Unit = { _, _, _, _ -> }
 ) {
     val meses = stringArrayResource(Res.array.meses)
+    // Funcion para que la lista no llegue vacia hasta que carguen los recursos (para web)
+    fun nombreMes(mes: Int): String = meses.getOrElse(mes - 1) { "" }
+
     var hora by remember { mutableStateOf("21:00") }
 
     // Fecha real del dispositivo. Antes eran tres números fijos, así que la
@@ -262,7 +265,7 @@ fun CalendarioScreen(
                             Text(
                                 text = stringResource(
                                     Res.string.calendario_mes,
-                                    meses[state.mesVisualizado - 1].uppercase(),
+                                    nombreMes(state.mesVisualizado).uppercase(),
                                     state.anioVisualizado
                                 ),
                                 fontWeight = FontWeight.Bold,
@@ -398,7 +401,7 @@ fun CalendarioScreen(
                 }
             } else {
                 items(state.citasDelDia, key = { it.id }) { cita ->
-                    val fechaCita = stringResource(Res.string.calendario_fecha, cita.diaMes, meses[cita.mes - 1])
+                    val fechaCita = stringResource(Res.string.calendario_fecha, cita.diaMes, nombreMes(cita.mes))
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
@@ -471,7 +474,7 @@ fun CalendarioScreen(
                 val fechaCita = stringResource(
                     Res.string.calendario_fecha,
                     cita.diaMes,
-                    meses[cita.mes - 1]
+                    nombreMes(cita.mes)
                 )
 
                 Row(

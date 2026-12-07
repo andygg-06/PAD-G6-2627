@@ -116,5 +116,3 @@ DishMatch/
 - Sistema de *match* y chat entre usuarios, con notificaciones push.
 - Tests automatizados de casos de uso y de interfaz.
 - Versión iOS (Kotlin Multiplatform ya lo permite).
-
----

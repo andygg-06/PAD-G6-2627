@@ -19,10 +19,10 @@ actual object LocalAppLocale {
 }
 
 private fun actualizarLocale(value: String?): Unit = js(
-    """
+    """{
     if (window.__customLocale !== value) {
         window.__customLocale = value;
         window.dispatchEvent(new Event("languagechange"));
     }
-    """
+}"""
 )
