@@ -27,7 +27,7 @@ class RestaurantesViewModel(
     private val _state = MutableStateFlow(RestaurantesState())
     val state: StateFlow<RestaurantesState> = _state.asStateFlow()
 
-    /** La llama la pantalla al abrirse: fija con quién se está buscando. */
+    /** La llama la pantalla al abrirse: fija con quién se está buscando */
     fun cargar(miPerfil: Perfil, persona: Perfil?) {
         _state.update { it.copy(miPerfil = miPerfil, persona = persona) }
         buscar()
@@ -73,7 +73,7 @@ class RestaurantesViewModel(
         }
     }
 
-    /** Alta de un local nuevo; al terminar se refresca la lista. */
+    /** local nuevo actualizandose la lista */
     fun agregarRestaurante(restaurante: Restaurante) {
         viewModelScope.launch {
             agregarRestauranteUseCase(restaurante)
