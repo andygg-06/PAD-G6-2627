@@ -4,14 +4,17 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -21,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -29,11 +33,15 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -112,6 +120,12 @@ fun MapaScreen(
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
+            if (state.isLoading) {
+                item {
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                }
+            }
+
             // Filtros de distancia rápida
             item {
                 Row(
@@ -138,38 +152,83 @@ fun MapaScreen(
                 }
             }
 
-            // Visor visual del mapa interactivo
+            // Visor visual del mapa interactivo con zoom y arrastre
             item {
+                var zoom by remember { mutableFloatStateOf(1f) }
+                var panX by remember { mutableFloatStateOf(0f) }
+                var panY by remember { mutableFloatStateOf(0f) }
+
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(300.dp),
+                        .height(320.dp),
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = Color(0xFFF1EFE7))
                 ) {
-                    Box(modifier = Modifier.fillMaxSize()) {
+                    BoxWithConstraints(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(RoundedCornerShape(16.dp))
+                            .pointerInput(Unit) {
+                                detectDragGestures { change, dragAmount ->
+                                    change.consume()
+                                    val w = size.width.toFloat().coerceAtLeast(1f)
+                                    val h = size.height.toFloat().coerceAtLeast(1f)
+                                    val limite = (kotlin.math.abs(zoom - 1f) * 0.5f).coerceAtLeast(0.20f)
+                                    panX = (panX + dragAmount.x / w).coerceIn(-limite, limite)
+                                    panY = (panY + dragAmount.y / h).coerceIn(-limite, limite)
+                                }
+                            }
+                    ) {
+                        val anchoMapa = maxWidth
+                        val altoMapa = maxHeight
+
+                        fun proyectarX(bias: Float): Float = (bias - 0.5f) * zoom + 0.5f + panX
+                        fun proyectarY(bias: Float): Float = (bias - 0.5f) * zoom + 0.5f + panY
+
                         // Dibujo de fondo de cuadrícula de calles de Madrid
                         Canvas(modifier = Modifier.fillMaxSize()) {
                             val w = size.width
                             val h = size.height
 
+                            // Calles secundarias
+                            listOf(0.2f, 0.35f, 0.65f, 0.8f).forEach { frac ->
+                                val ySec = proyectarY(frac) * h
+                                drawLine(
+                                    color = Color(0xFFE7E2D8),
+                                    start = Offset(0f, ySec),
+                                    end = Offset(w, ySec),
+                                    strokeWidth = 3f
+                                )
+                                val xSec = proyectarX(frac) * w
+                                drawLine(
+                                    color = Color(0xFFE7E2D8),
+                                    start = Offset(xSec, 0f),
+                                    end = Offset(xSec, h),
+                                    strokeWidth = 3f
+                                )
+                            }
+
+                            val yGranVia = proyectarY(0.5f) * h
+                            val xFuencarral = proyectarX(0.45f) * w
+
                             // Calles principales (Gran Vía, Fuencarral, Alcalá)
                             drawLine(
-                                color = Color(0xFFDDD8CB),
-                                start = Offset(0f, h * 0.5f),
-                                end = Offset(w, h * 0.5f),
+                                color = Color(0xFFD5CFC0),
+                                start = Offset(0f, yGranVia),
+                                end = Offset(w, yGranVia),
                                 strokeWidth = 8f
                             )
                             drawLine(
-                                color = Color(0xFFDDD8CB),
-                                start = Offset(w * 0.45f, 0f),
-                                end = Offset(w * 0.45f, h),
+                                color = Color(0xFFD5CFC0),
+                                start = Offset(xFuencarral, 0f),
+                                end = Offset(xFuencarral, h),
                                 strokeWidth = 8f
                             )
                             drawLine(
-                                color = Color(0xFFE4DFD5),
-                                start = Offset(0f, h * 0.25f),
-                                end = Offset(w, h * 0.75f),
+                                color = Color(0xFFE0DBD0),
+                                start = Offset(proyectarX(0f) * w, proyectarY(0.25f) * h),
+                                end = Offset(proyectarX(1f) * w, proyectarY(0.75f) * h),
                                 strokeWidth = 5f
                             )
                         }
@@ -180,44 +239,36 @@ fun MapaScreen(
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF9E998B),
-                            modifier = Modifier.padding(start = 24.dp, top = 20.dp)
+                            modifier = Modifier.padding(start = 16.dp, top = 12.dp)
                         )
                         Text(
                             text = "CHUECA",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF9E998B),
-                            modifier = Modifier.align(Alignment.TopEnd).padding(end = 24.dp, top = 20.dp)
+                            modifier = Modifier.align(Alignment.TopEnd).padding(end = 16.dp, top = 12.dp)
                         )
                         Text(
                             text = "SOL / CENTRO",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF9E998B),
-                            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp)
+                            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp)
                         )
 
-                        // Renderizado de pines sobre el mapa
-                        state.puntos.forEachIndexed { index, punto ->
+                        // Pines distribuidos según coordenadas reales
+                        state.puntos.forEach { punto ->
                             val esSeleccionado = punto.id == state.puntoSeleccionado?.id
 
-                            // Distribución proporcional en el plano
-                            val xBias = when (index) {
-                                0 -> 0.25f // El Bistro de Pedro (Malasaña)
-                                1 -> 0.40f // La Chulapa (Centro)
-                                2 -> 0.75f // Wok & Roll (Chueca)
-                                3 -> 0.52f // Cita Carlos (Sol)
-                                4 -> 0.30f // Cita Ana (2 de Mayo)
-                                else -> 0.5f
-                            }
-                            val yBias = when (index) {
-                                0 -> 0.30f
-                                1 -> 0.65f
-                                2 -> 0.35f
-                                3 -> 0.78f
-                                4 -> 0.18f
-                                else -> 0.5f
-                            }
+                            val xBias = ((punto.longitud - (-3.715)) / (-3.695 - (-3.715)))
+                                .toFloat()
+                                .coerceIn(0.08f, 0.92f)
+                            val yBias = (1.0 - (punto.latitud - 40.410) / (40.428 - 40.410))
+                                .toFloat()
+                                .coerceIn(0.12f, 0.85f)
+
+                            val posX = anchoMapa * proyectarX(xBias) - 18.dp
+                            val posY = altoMapa * proyectarY(yBias) - 18.dp
 
                             // Colores del tema, no fijos: asi el mapa
                             // combina con el resto de la aplicacion
@@ -227,54 +278,82 @@ fun MapaScreen(
                                 MaterialTheme.colorScheme.secondary
                             }
 
-                            Box(
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
                                 modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(
-                                        start = (xBias * 280).dp,
-                                        top = (yBias * 240).dp
-                                    )
+                                    .offset(x = posX, y = posY)
+                                    .clickable { onAction(MapaAction.SeleccionarPunto(punto)) }
                             ) {
-                                Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    modifier = Modifier.clickable { onAction(MapaAction.SeleccionarPunto(punto)) }
+                                // Burbuja del pin
+                                Box(
+                                    modifier = Modifier
+                                        .size(if (esSeleccionado) 40.dp else 30.dp)
+                                        .clip(CircleShape)
+                                        .background(pinColor)
+                                        .border(
+                                            width = if (esSeleccionado) 3.dp else 2.dp,
+                                            color = Color.White,
+                                            shape = CircleShape
+                                        ),
+                                    contentAlignment = Alignment.Center
                                 ) {
-                                    // Burbuja del pin
-                                    Box(
-                                        modifier = Modifier
-                                            .size(if (esSeleccionado) 40.dp else 30.dp)
-                                            .clip(CircleShape)
-                                            .background(pinColor)
-                                            .border(
-                                                width = if (esSeleccionado) 3.dp else 2.dp,
-                                                color = Color.White,
-                                                shape = CircleShape
-                                            ),
-                                        contentAlignment = Alignment.Center
+                                    Text(
+                                        text = if (punto.tipo == TipoPunto.RESTAURANTE) "🍴" else "👥",
+                                        fontSize = if (esSeleccionado) 18.sp else 13.sp
+                                    )
+                                }
+                                // El nombre solo en el punto elegido: con todos
+                                // a la vez las etiquetas se tapaban unas a otras
+                                if (esSeleccionado) {
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Surface(
+                                        shape = RoundedCornerShape(6.dp),
+                                        color = MaterialTheme.colorScheme.inverseSurface,
+                                        shadowElevation = 2.dp
                                     ) {
                                         Text(
-                                            text = if (punto.tipo == TipoPunto.RESTAURANTE) "🍴" else "👥",
-                                            fontSize = if (esSeleccionado) 18.sp else 13.sp
+                                            text = punto.nombre,
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.inverseOnSurface,
+                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
                                         )
                                     }
-                                    // El nombre solo en el punto elegido: con todos
-                                    // a la vez las etiquetas se tapaban unas a otras
-                                    if (esSeleccionado) {
-                                        Spacer(modifier = Modifier.height(4.dp))
-                                        Surface(
-                                            shape = RoundedCornerShape(6.dp),
-                                            color = MaterialTheme.colorScheme.inverseSurface,
-                                            shadowElevation = 2.dp
-                                        ) {
-                                            Text(
-                                                text = punto.nombre,
-                                                fontSize = 11.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = MaterialTheme.colorScheme.inverseOnSurface,
-                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
-                                            )
-                                        }
-                                    }
+                                }
+                            }
+                        }
+
+                        // Controles de zoom (+ / -)
+                        Column(
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                shadowElevation = 3.dp,
+                                color = MaterialTheme.colorScheme.surface,
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .clip(CircleShape)
+                                    .clickable { zoom = (zoom + 0.4f).coerceAtMost(3.0f) }
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text("+", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                                }
+                            }
+                            Surface(
+                                shape = CircleShape,
+                                shadowElevation = 3.dp,
+                                color = MaterialTheme.colorScheme.surface,
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .clip(CircleShape)
+                                    .clickable { zoom = (zoom - 0.4f).coerceAtLeast(0.6f) }
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text("−", fontWeight = FontWeight.Bold, fontSize = 18.sp)
                                 }
                             }
                         }
