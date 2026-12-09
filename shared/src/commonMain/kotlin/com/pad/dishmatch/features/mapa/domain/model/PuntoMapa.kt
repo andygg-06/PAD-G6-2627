@@ -1,10 +1,12 @@
 package com.pad.dishmatch.features.mapa.domain.model
 
+// Distingue si el marcador del mapa es un restaurante o una cita confirmada
 enum class TipoPunto {
     RESTAURANTE,
     CITA
 }
 
+// Representa un punto geográfico que se dibuja en el mapa
 data class PuntoMapa(
     val id: String,
     val nombre: String,
