@@ -56,6 +56,15 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
+
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.widthIn
+//nuevos imports para cambio entre android y ordenador
+
+// 840 dp es el límite entre ventana mediana y expandida (diapositiva 31)
+private val ANCHO_ESCRITORIO = 840.dp
+
 @Composable
 fun PaginaPrincipal(
     proximaCita: Cita? = null,
@@ -66,161 +75,237 @@ fun PaginaPrincipal(
     onIrConocer: () -> Unit,
     onIrRestaurante: () -> Unit
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 18.dp)
-    ) {
-        // Logotipo, nombre y acceso al perfil
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Image(
-                painter = painterResource(Res.drawable.logo),
-                contentDescription = "DishMatch",
-                modifier = Modifier.height(40.dp)
-            )
-            Spacer(modifier = Modifier.width(10.dp))
-            Text(
-                text = "DishMatch",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Spacer(modifier = Modifier.weight(1f))
-            Box(
-                modifier = Modifier
-                    .size(46.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .clickable(onClick = onIrPerfil),
-                contentAlignment = Alignment.Center
-            ) {
-                Image(
-                    painter = painterResource(Res.drawable.ic_perfil),
-                    contentDescription = stringResource(Res.string.home_mi_perfil),
-                    modifier = Modifier.size(26.dp)
-                )
-            }
-        }
+    //BoxWithConstraints da el ancho disponible de la ventana
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val esEscritorio = maxWidth >= ANCHO_ESCRITORIO
 
-        Spacer(modifier = Modifier.height(20.dp))
-
-        // Tarjeta de próxima cita (solo aparece si hay un plan agendado)
-        if (proximaCita != null) {
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = onIrCalendario),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer
-                )
-            ) {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
+        if (esEscritorio) {
+            //botones ajustes mapa otro en columna a la izquierda, resto a la derecha
+            Row(modifier = Modifier.fillMaxSize()) {
+                Column(
+                    modifier = Modifier
+                        .width(220.dp)
+                        .fillMaxHeight()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp, vertical = 18.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text("📅", fontSize = 28.sp)
-                    Spacer(modifier = Modifier.width(14.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(Res.string.home_proximo_plan),
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = stringResource(
-                                Res.string.home_cita_fecha,
-                                proximaCita.diaMes,
-                                proximaCita.hora
-                            ),
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                        Text(
-                            text = stringResource(
-                                Res.string.home_cita_con,
-                                proximaCita.personaNombre,
-                                proximaCita.restauranteNombre
-                            ),
-                            fontSize = 13.sp,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                    }
-                    Text(
-                        text = stringResource(Res.string.home_ver),
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontSize = 14.sp
+                    TituloAccesos()
+                    AccesosRapidos(
+                        enColumna = true,
+                        onIrCalendario = onIrCalendario,
+                        onIrMapa = onIrMapa,
+                        onIrAjustes = onIrAjustes
+                    )
+                }
+
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 20.dp, vertical = 18.dp)
+                ) {
+                    ContenidoPrincipal(
+                        proximaCita = proximaCita,
+                        onIrCalendario = onIrCalendario,
+                        onIrPerfil = onIrPerfil,
+                        onIrConocer = onIrConocer,
+                        onIrRestaurante = onIrRestaurante
                     )
                 }
             }
-            Spacer(modifier = Modifier.height(20.dp))
+        } else {
+            //android como antes
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp, vertical = 18.dp)
+            ) {
+                ContenidoPrincipal(
+                    proximaCita = proximaCita,
+                    onIrCalendario = onIrCalendario,
+                    onIrPerfil = onIrPerfil,
+                    onIrConocer = onIrConocer,
+                    onIrRestaurante = onIrRestaurante
+                )
+
+                Spacer(modifier = Modifier.height(30.dp))
+                TituloAccesos()
+                Spacer(modifier = Modifier.height(12.dp))
+                AccesosRapidos(
+                    enColumna = false,
+                    onIrCalendario = onIrCalendario,
+                    onIrMapa = onIrMapa,
+                    onIrAjustes = onIrAjustes
+                )
+                Spacer(modifier = Modifier.height(24.dp))
+            }
         }
+    }
+}
 
+//cabecera, proxima cita y las dos acciones principales lo que esta a derecha en escritorio
+@Composable
+private fun ContenidoPrincipal(
+    proximaCita: Cita?,
+    onIrCalendario: () -> Unit,
+    onIrPerfil: () -> Unit,
+    onIrConocer: () -> Unit,
+    onIrRestaurante: () -> Unit
+) {
+    // Logotipo, nombre y acceso al perfil
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Image(
+            painter = painterResource(Res.drawable.logo),
+            contentDescription = "DishMatch",
+            modifier = Modifier.height(40.dp)
+        )
+        Spacer(modifier = Modifier.width(10.dp))
         Text(
-            text = stringResource(Res.string.home_titulo),
-            fontSize = 27.sp,
-            fontWeight = FontWeight.Bold
-        )
-
-        Spacer(modifier = Modifier.height(22.dp))
-
-        // Las dos acciones principales de la aplicacion
-        AccionPrincipal(
-            titulo = stringResource(Res.string.home_conocer_titulo),
-            descripcion = stringResource(Res.string.home_conocer_desc),
-            imagen = Res.drawable.ic_personas,
-            onClick = onIrConocer
-        )
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        AccionPrincipal(
-            titulo = stringResource(Res.string.home_restaurante_titulo),
-            descripcion = stringResource(Res.string.home_restaurante_desc),
-            imagen = Res.drawable.ic_restaurante,
-            onClick = onIrRestaurante
-        )
-
-        Spacer(modifier = Modifier.height(30.dp))
-
-        Text(
-            text = stringResource(Res.string.home_accesos_rapidos),
-            fontSize = 12.sp,
+            text = "DishMatch",
+            fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.primary
         )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            AccesoRapido(
-                modifier = Modifier.weight(1f),
-                titulo = stringResource(Res.string.home_calendario),
-                imagen = Res.drawable.ic_calendario,
-                onClick = onIrCalendario
-            )
-            AccesoRapido(
-                modifier = Modifier.weight(1f),
-                titulo = stringResource(Res.string.home_mapa),
-                imagen = Res.drawable.ic_mapa,
-                onClick = onIrMapa
-            )
-            AccesoRapido(
-                modifier = Modifier.weight(1f),
-                titulo = stringResource(Res.string.home_ajustes),
-                imagen = Res.drawable.ic_ajustes,
-                onClick = onIrAjustes
+        Spacer(modifier = Modifier.weight(1f))
+        Box(
+            modifier = Modifier
+                .size(46.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .clickable(onClick = onIrPerfil),
+            contentAlignment = Alignment.Center
+        ) {
+            Image(
+                painter = painterResource(Res.drawable.ic_perfil),
+                contentDescription = stringResource(Res.string.home_mi_perfil),
+                modifier = Modifier.size(26.dp)
             )
         }
+    }
 
-        Spacer(modifier = Modifier.height(24.dp))
+    Spacer(modifier = Modifier.height(20.dp))
+
+    //proxima cita, solo si la hay
+    if (proximaCita != null) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onIrCalendario),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer
+            )
+        ) {
+            Row(
+                modifier = Modifier.padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("📅", fontSize = 28.sp)
+                Spacer(modifier = Modifier.width(14.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(Res.string.home_proximo_plan),
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = stringResource(
+                            Res.string.home_cita_fecha,
+                            proximaCita.diaMes,
+                            proximaCita.hora
+                        ),
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                    Text(
+                        text = stringResource(
+                            Res.string.home_cita_con,
+                            proximaCita.personaNombre,
+                            proximaCita.restauranteNombre
+                        ),
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
+                Text(
+                    text = stringResource(Res.string.home_ver),
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontSize = 14.sp
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(20.dp))
+    }
+
+    Text(
+        text = stringResource(Res.string.home_titulo),
+        fontSize = 27.sp,
+        fontWeight = FontWeight.Bold
+    )
+
+    Spacer(modifier = Modifier.height(22.dp))
+
+    //las dos acciones principales de la aplicacion
+    AccionPrincipal(
+        titulo = stringResource(Res.string.home_conocer_titulo),
+        descripcion = stringResource(Res.string.home_conocer_desc),
+        imagen = Res.drawable.ic_personas,
+        onClick = onIrConocer
+    )
+
+    Spacer(modifier = Modifier.height(14.dp))
+
+    AccionPrincipal(
+        titulo = stringResource(Res.string.home_restaurante_titulo),
+        descripcion = stringResource(Res.string.home_restaurante_desc),
+        imagen = Res.drawable.ic_restaurante,
+        onClick = onIrRestaurante
+    )
+}
+
+@Composable
+private fun TituloAccesos() {
+    Text(
+        text = stringResource(Res.string.home_accesos_rapidos),
+        fontSize = 12.sp,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+}
+
+/** Calendario, Mapa y Ajustes: en fila en móvil, en columna en escritorio */
+@Composable
+private fun AccesosRapidos(
+    enColumna: Boolean,
+    onIrCalendario: () -> Unit,
+    onIrMapa: () -> Unit,
+    onIrAjustes: () -> Unit
+) {
+    val calendario = stringResource(Res.string.home_calendario)
+    val mapa = stringResource(Res.string.home_mapa)
+    val ajustes = stringResource(Res.string.home_ajustes)
+
+    if (enColumna) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            AccesoRapido(Modifier.fillMaxWidth(), calendario, Res.drawable.ic_calendario, onIrCalendario)
+            AccesoRapido(Modifier.fillMaxWidth(), mapa, Res.drawable.ic_mapa, onIrMapa)
+            AccesoRapido(Modifier.fillMaxWidth(), ajustes, Res.drawable.ic_ajustes, onIrAjustes)
+        }
+    } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            AccesoRapido(Modifier.weight(1f), calendario, Res.drawable.ic_calendario, onIrCalendario)
+            AccesoRapido(Modifier.weight(1f), mapa, Res.drawable.ic_mapa, onIrMapa)
+            AccesoRapido(Modifier.weight(1f), ajustes, Res.drawable.ic_ajustes, onIrAjustes)
+        }
     }
 }
 
