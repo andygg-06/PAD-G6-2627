@@ -121,9 +121,13 @@ fun ConocerScreen(
 
         // Con los gustos del perfil activos, los filtros manuales sobran
         if (!state.usarPerfil) {
+        //antes estaban predefinidas ahora salen todas
             Text(stringResource(Res.string.conocer_filtrar_dieta))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (dieta in listOf(AdjPlato.VEGANO, AdjPlato.VEGETARIANO, AdjPlato.PROTEINA)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                for (dieta in AdjPlato.entries) {
                     FilterChip(
                         selected = state.filtroDieta == dieta,
                         onClick = {
