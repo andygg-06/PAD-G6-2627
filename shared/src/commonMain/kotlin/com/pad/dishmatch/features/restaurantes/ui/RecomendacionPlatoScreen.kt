@@ -55,6 +55,7 @@ fun RecomendacionPlatoScreenRoot(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
+    // Recalcula la recomendación cuando cambia el perfil, la persona o el restaurante
     LaunchedEffect(miPerfil, persona, restaurante) {
         viewModel.cargar(miPerfil, persona, restaurante)
     }
@@ -118,6 +119,7 @@ fun RecomendacionPlatoScreen(
             Text(aviso, color = MaterialTheme.colorScheme.error)
         }
 
+        // Tarjeta principal con el plato mejor adaptado al usuario
         val recomendado = state.platoRecomendado
         if (recomendado != null) {
             Card(
@@ -176,6 +178,7 @@ fun RecomendacionPlatoScreen(
             }
         }
 
+        // Resto de platos disponibles en la carta del restaurante
         if (state.otrosPlatos.isNotEmpty()) {
             Text(
                 text = stringResource(Res.string.reco_otros),
@@ -208,6 +211,7 @@ fun RecomendacionPlatoScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
 
+        // Pasa al calendario para elegir fecha y hora de la quedada
         Button(
             onClick = onConfirmarPlan,
             modifier = Modifier.fillMaxWidth()
