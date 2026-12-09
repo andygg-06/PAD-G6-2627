@@ -349,7 +349,11 @@ fun App(
                                 }
                                 PerfilScreenRoot(
                                     viewModel = perfilViewModel,
-                                    onVolverClick = { volverAtras() },
+                                    onVolverClick = {
+                                        if (!navController.popBackStack()) {
+                                            reiniciarA(Route.Principal)
+                                        }
+                                    },
                                     onCerrarSesion = {
                                         authViewModel.onAction(AuthAction.CerrarSesion)
                                         personaElegida = null
