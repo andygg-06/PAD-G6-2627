@@ -1,5 +1,6 @@
 package com.pad.dishmatch.di
 
+import com.pad.dishmatch.core.network.HttpClientFactory
 import com.pad.dishmatch.features.ajustes.data.repository.AjustesRepositoryImpl
 import com.pad.dishmatch.features.ajustes.domain.repository.AjustesRepository
 import com.pad.dishmatch.features.ajustes.domain.usecase.GuardarAjustesUseCase
@@ -22,6 +23,7 @@ import com.pad.dishmatch.features.calendario.domain.usecase.CalcularAvisoDeCitaU
 import com.pad.dishmatch.features.calendario.domain.usecase.CancelarCitaUseCase
 import com.pad.dishmatch.features.calendario.domain.usecase.GuardarPlanUseCase
 import com.pad.dishmatch.features.calendario.domain.usecase.ObtenerCitasUseCase
+import com.pad.dishmatch.features.mapa.data.remote.MapaRemoteDataSource
 import com.pad.dishmatch.features.mapa.data.repository.MapaRepositoryImpl
 import com.pad.dishmatch.features.mapa.domain.repository.MapaRepository
 import com.pad.dishmatch.features.mapa.domain.usecase.FiltrarPuntosPorDistanciaUseCase
@@ -101,8 +103,16 @@ class DefaultAppContainer : AppContainer {
         AjustesRepositoryImpl()
     }
 
+    private val httpClient by lazy {
+        HttpClientFactory.create()
+    }
+
+    private val mapaRemoteDataSource by lazy {
+        MapaRemoteDataSource(httpClient = httpClient)
+    }
+
     private val mapaRepository: MapaRepository by lazy {
-        MapaRepositoryImpl()
+        MapaRepositoryImpl(remoteDataSource = mapaRemoteDataSource)
     }
 
     private val authRepository: AuthRepository by lazy {
