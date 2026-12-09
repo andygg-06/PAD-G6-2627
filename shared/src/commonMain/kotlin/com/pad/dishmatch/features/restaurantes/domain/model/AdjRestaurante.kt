@@ -13,6 +13,7 @@ import dishmatch.shared.generated.resources.adj_restaurante_tradicional
 import dishmatch.shared.generated.resources.adj_restaurante_urbano
 import org.jetbrains.compose.resources.StringResource
 
+// Categorías y estilos gastronómicos de un restaurante
 enum class AdjRestaurante(val adj: StringResource) {
     ELEGANTE(Res.string.adj_restaurante_elegante),
     URBANO(Res.string.adj_restaurante_urbano),
