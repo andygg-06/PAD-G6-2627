@@ -11,6 +11,7 @@ import dishmatch.shared.generated.resources.adj_plato_vegano
 import dishmatch.shared.generated.resources.adj_plato_vegetariano
 import org.jetbrains.compose.resources.StringResource
 
+// Etiquetas de dietas, alergias e intolerancias aplicables a un plato o perfil
 enum class AdjPlato(val adj: StringResource) {
     ALERGIA_PESCADO(Res.string.adj_plato_alergia_pescado),
     ALERGIA_FRUTOS_SECOS(Res.string.adj_plato_alergia_frutos_secos),
