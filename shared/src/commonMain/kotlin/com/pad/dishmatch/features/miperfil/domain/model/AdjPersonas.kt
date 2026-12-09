@@ -9,6 +9,7 @@ import dishmatch.shared.generated.resources.adj_persona_romantico
 
 import org.jetbrains.compose.resources.StringResource
 
+// Rasgos de personalidad para describir el perfil y buscar compatibilidad
 enum class AdjPersonas(val adj: StringResource){
     FIESTERO(Res.string.adj_persona_fiestero),
     ALTO(Res.string.adj_persona_alto),
