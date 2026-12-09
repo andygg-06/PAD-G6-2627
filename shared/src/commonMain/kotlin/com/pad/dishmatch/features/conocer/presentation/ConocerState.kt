@@ -17,8 +17,8 @@ data class ConocerState(
     val candidatos: List<Perfil> = emptyList(),
     val indice: Int = 0,
     val usarPerfil: Boolean = false,
-    val filtroDieta: AdjPlato? = null,
-    val filtroPersonalidad: AdjPersonas? = null,
+    val filtrosDieta: Set<AdjPlato> = emptySet(),
+    val filtrosPersonalidad: Set<AdjPersonas> = emptySet(),
     /** Se rellena cuando la propuesta ya se ha enviado, para poder navegar. */
     val quedadaConfirmada: Perfil? = null,
     val error: String? = null

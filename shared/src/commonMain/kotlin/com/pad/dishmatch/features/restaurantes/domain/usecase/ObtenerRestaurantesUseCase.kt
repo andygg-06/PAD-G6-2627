@@ -35,28 +35,26 @@ class ObtenerRestaurantesUseCase(
             return Result.failure(IllegalStateException("Todavía no hay locales dados de alta"))
         }
 
-        // Si hay acompañante, la dieta a tener en cuenta es la de los dos
+        //si hay acompañante, la dieta a tener en cuenta es la de los dos
         val dietas = if (persona != null) miPerfil.dieta + persona.dieta else miPerfil.dieta
         val estilosDelPerfil = miPerfil.estilosRestaurante
-
+        //ahora va por puntos
         val filtrados = restaurantes
             .filter { texto.isBlank() || it.nom.contains(texto, ignoreCase = true) }
-            .filter {
-                estilosSeleccionados.isEmpty() ||
-                    it.estilosRestaurante.any { estilo -> estilo in estilosSeleccionados }
-            }
             .filter { it.precioMin <= precioMax && it.precioMax >= precioMin }
             .filter { local ->
                 !soloAptos || (
-                    (estilosDelPerfil.isEmpty() ||
-                        local.estilosRestaurante.any { it in estilosDelPerfil }) &&
-                    (dietas.isEmpty() ||
-                        local.carta.any { plato -> plato.tipo.any { it in dietas } })
-                    )
+                        (estilosDelPerfil.isEmpty() ||
+                                local.estilosRestaurante.any { it in estilosDelPerfil }) &&
+                                (dietas.isEmpty() ||
+                                        local.carta.any { plato -> plato.tipo.any { it in dietas } })
+                        )
             }
             .sortedByDescending { local ->
-                local.estilosRestaurante.count { it in estilosDelPerfil } +
-                    local.carta.count { plato -> plato.tipo.any { it in dietas } }
+                // Estilos elegidos en los chips, estilos del perfil y platos aptos
+                local.estilosRestaurante.count { it in estilosSeleccionados } +
+                        local.estilosRestaurante.count { it in estilosDelPerfil } +
+                        local.carta.count { plato -> plato.tipo.any { it in dietas } }
             }
 
         // Quedarse sin resultados con unos filtros concretos no es un fallo:

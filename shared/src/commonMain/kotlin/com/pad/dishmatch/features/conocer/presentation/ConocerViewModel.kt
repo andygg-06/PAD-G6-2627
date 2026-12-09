@@ -53,13 +53,22 @@ class ConocerViewModel(
                 buscarCandidatos()
             }
 
-            is ConocerAction.CambiarFiltroDieta -> {
-                _state.update { it.copy(filtroDieta = action.dieta) }
+            is ConocerAction.AlternarFiltroDieta -> {
+                _state.update {
+                    val d = it.filtrosDieta
+                    it.copy(filtrosDieta = if (action.dieta in d) d - action.dieta else d + action.dieta)
+                }
                 buscarCandidatos()
             }
 
-            is ConocerAction.CambiarFiltroPersonalidad -> {
-                _state.update { it.copy(filtroPersonalidad = action.personalidad) }
+            is ConocerAction.AlternarFiltroPersonalidad -> {
+                _state.update {
+                    val p = it.filtrosPersonalidad
+                    it.copy(
+                        filtrosPersonalidad = if (action.personalidad in p) p - action.personalidad
+                        else p + action.personalidad
+                    )
+                }
                 buscarCandidatos()
             }
 
@@ -81,8 +90,8 @@ class ConocerViewModel(
                 miPerfil = miPerfil,
                 restaurante = restaurante,
                 usarPerfil = estado.usarPerfil,
-                filtroDieta = estado.filtroDieta,
-                filtroPersonalidad = estado.filtroPersonalidad
+                filtrosDieta = estado.filtrosDieta,
+                filtrosPersonalidad = estado.filtrosPersonalidad
             )
                 .onSuccess { lista ->
                     // Al cambiar de filtro se vuelve a empezar por el primero

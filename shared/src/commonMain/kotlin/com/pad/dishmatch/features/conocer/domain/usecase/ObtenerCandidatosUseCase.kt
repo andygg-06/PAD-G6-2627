@@ -9,26 +9,28 @@ import com.pad.dishmatch.features.restaurantes.domain.model.Restaurante
 /**
  * Caso de uso: obtener las personas que se le van a enseñar al usuario.
  *
- * Aquí viven las reglas de quién encaja con quién. Antes estaban escritas
- * dentro de la pantalla, que es donde no deben estar: la pantalla solo dibuja,
- * y las reglas tienen que poder cambiarse sin tocar la interfaz.
+ * Aquí estan las reglas de quién encaja con quién. Antes estaban escritas
+ * dentro de la pantalla
  */
 class ObtenerCandidatosUseCase(
     private val repository: ConocerRepository
 ) {
 
     /**
-     * @param usarPerfil si está activo se filtra con los gustos guardados del
-     *   usuario y se ignoran los filtros manuales.
-     * @param restaurante si ya se ha elegido local, solo pasan las personas a
+     * Ya no se descarta a nadie por los gustos: se ordena de más a menos
+     * coincidencias. Cada gusto en común suma un punto.
+     *
+     *usarPerfil si está activo, los gustos con los que se compara son
+     *   los del perfil y se ignoran los chips manuales.
+     * restaurante si ya se ha elegido local, solo pasan las personas a
      *   las que les gusta ese estilo de restaurante.
      */
     suspend operator fun invoke(
         miPerfil: Perfil,
         restaurante: Restaurante?,
         usarPerfil: Boolean,
-        filtroDieta: AdjPlato?,
-        filtroPersonalidad: AdjPersonas?
+        filtrosDieta: Set<AdjPlato>,
+        filtrosPersonalidad: Set<AdjPersonas>
     ): Result<List<Perfil>> {
 
         val candidatos = repository.obtenerCandidatos()
@@ -37,31 +39,26 @@ class ObtenerCandidatosUseCase(
             return Result.failure(IllegalStateException("No hay personas disponibles ahora mismo"))
         }
 
-        val porGustos = if (usarPerfil) {
-            candidatos.filter { candidato ->
-                val encajaPersonalidad = miPerfil.busco.isEmpty() ||
-                    candidato.personalidad.intersect(miPerfil.busco).isNotEmpty()
-                val encajaDieta = miPerfil.dieta.isEmpty() ||
-                    candidato.dieta.intersect(miPerfil.dieta).isNotEmpty()
-                encajaPersonalidad && encajaDieta
-            }
-        } else {
-            candidatos.filter { candidato ->
-                (filtroDieta == null || filtroDieta in candidato.dieta) &&
-                    (filtroPersonalidad == null || filtroPersonalidad in candidato.personalidad)
-            }
-        }
+        // Con que se compara a cada persona
+        val dietaBuscada = if (usarPerfil) miPerfil.dieta else filtrosDieta
+        val personalidadBuscada = if (usarPerfil) miPerfil.busco else filtrosPersonalidad
 
-        // Una lista vacía después de filtrar no es un error: significa que con
-        // esos filtros no encaja nadie, y eso la pantalla sabe contarlo.
-        val resultado = if (restaurante == null) {
-            porGustos
+        //el local ya está elegido
+        val disponibles = if (restaurante == null) {
+            candidatos
         } else {
-            porGustos.filter { candidato ->
+            candidatos.filter { candidato ->
                 candidato.estilosRestaurante.any { it in restaurante.estilosRestaurante }
             }
         }
 
-        return Result.success(resultado)
+        // sortedByDescending es estable: con 0 coincidencias para todos,
+        // el orden original no cambia
+        val ordenados = disponibles.sortedByDescending { candidato ->
+            (candidato.dieta intersect dietaBuscada).size +
+                    (candidato.personalidad intersect personalidadBuscada).size
+        }
+
+        return Result.success(ordenados)
     }
 }

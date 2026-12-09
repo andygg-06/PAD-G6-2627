@@ -129,11 +129,8 @@ fun ConocerScreen(
             ) {
                 for (dieta in AdjPlato.entries) {
                     FilterChip(
-                        selected = state.filtroDieta == dieta,
-                        onClick = {
-                            val nuevo = if (state.filtroDieta == dieta) null else dieta
-                            onAction(ConocerAction.CambiarFiltroDieta(nuevo))
-                        },
+                        selected = dieta in state.filtrosDieta,
+                        onClick = { onAction(ConocerAction.AlternarFiltroDieta(dieta)) },
                         label = { Text(stringResource(dieta.adj)) }
                     )
                 }
@@ -146,12 +143,8 @@ fun ConocerScreen(
             ) {
                 for (personalidad in AdjPersonas.entries) {
                     FilterChip(
-                        selected = state.filtroPersonalidad == personalidad,
-                        onClick = {
-                            val nuevo =
-                                if (state.filtroPersonalidad == personalidad) null else personalidad
-                            onAction(ConocerAction.CambiarFiltroPersonalidad(nuevo))
-                        },
+                        selected = personalidad in state.filtrosPersonalidad,
+                        onClick = { onAction(ConocerAction.AlternarFiltroPersonalidad(personalidad)) },
                         label = { Text(stringResource(personalidad.adj)) }
                     )
                 }

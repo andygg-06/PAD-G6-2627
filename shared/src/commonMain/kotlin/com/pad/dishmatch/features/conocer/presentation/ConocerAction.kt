@@ -9,7 +9,10 @@ sealed interface ConocerAction {
     data object Pasar : ConocerAction
     data object VolverAVer : ConocerAction
     data class CambiarUsarPerfil(val usar: Boolean) : ConocerAction
-    data class CambiarFiltroDieta(val dieta: AdjPlato?) : ConocerAction
-    data class CambiarFiltroPersonalidad(val personalidad: AdjPersonas?) : ConocerAction
+    //data class CambiarFiltroDieta(val dieta: AdjPlato?) : ConocerAction
+    //data class CambiarFiltroPersonalidad(val personalidad: AdjPersonas?) : ConocerAction
     data class Quedar(val persona: Perfil) : ConocerAction
+
+    data class AlternarFiltroDieta(val dieta: AdjPlato) : ConocerAction
+    data class AlternarFiltroPersonalidad(val personalidad: AdjPersonas) : ConocerAction
 }
