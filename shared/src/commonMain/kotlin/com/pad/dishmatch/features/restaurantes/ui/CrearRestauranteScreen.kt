@@ -56,6 +56,7 @@ import dishmatch.shared.generated.resources.crear_titulo
 import dishmatch.shared.generated.resources.crear_ubicacion
 import org.jetbrains.compose.resources.stringResource
 
+// Pantalla con formulario para dar de alta un restaurante nuevo y su carta de platos
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CrearRestauranteScreen(
@@ -68,6 +69,7 @@ fun CrearRestauranteScreen(
     var precioMax by remember { mutableStateOf("25") }
     var estilosSeleccionados by remember { mutableStateOf(setOf<AdjRestaurante>()) }
 
+    // Estado temporal del plato que se está creando o editando
     var cartaPlatos by remember { mutableStateOf(listOf<Plato>()) }
     var nombrePlato by remember { mutableStateOf("") }
     var precioPlato by remember { mutableStateOf("") }
@@ -93,7 +95,8 @@ fun CrearRestauranteScreen(
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold
         )
-
+        
+        // Bloque 1: datos básicos del restaurante (nombre, ubicación, precios y estilos)
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
@@ -174,6 +177,7 @@ fun CrearRestauranteScreen(
             }
         }
 
+        // Bloque 2: formulario para añadir o editar platos de la carta
         Card(
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -278,6 +282,7 @@ fun CrearRestauranteScreen(
                     }
                 }
 
+                // Lista de platos añadidos con botones para editar o borrar cada uno
                 if (cartaPlatos.isNotEmpty()) {
                     Text(
                         text = stringResource(Res.string.crear_platos_anadidos,cartaPlatos.size),
@@ -341,6 +346,7 @@ fun CrearRestauranteScreen(
             )
         }
 
+        // Validación básica y guardado del restaurante en el repositorio
         Button(
             onClick = {
                 val min = precioMin.toIntOrNull() ?: 10
