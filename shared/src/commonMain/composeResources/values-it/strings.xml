@@ -210,7 +210,7 @@
     <string name="adj_plato_vegetariano">Vegetariano</string>
     <string name="adj_plato_saludable">Sano</string>
     <string name="adj_plato_celiaco">Celiaco</string>
-
+    <string name="restaurante_selecciona_local">Seleziona un locale per vedere il suo menù</string>
 
     <!-- ===================== Nombres de los meses (CalendarioScreen / Fechas) ===================== -->
     <string-array name="meses">

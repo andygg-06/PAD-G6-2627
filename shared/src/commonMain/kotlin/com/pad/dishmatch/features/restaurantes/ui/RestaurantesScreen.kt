@@ -55,7 +55,14 @@ import dishmatch.shared.generated.resources.restaurante_quedada_con
 import dishmatch.shared.generated.resources.restaurante_rango_precio
 import dishmatch.shared.generated.resources.restaurante_solo_aptos
 import org.jetbrains.compose.resources.stringResource
-
+import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.layout.AnimatedPane
+import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffold
+import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
+import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaffoldNavigator
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import dishmatch.shared.generated.resources.restaurante_selecciona_local
 /** Conecta el ViewModel con la pantalla pura. */
 @Composable
 fun RestaurantesScreenRoot(
@@ -82,7 +89,14 @@ fun RestaurantesScreenRoot(
 }
 
 /** Vista pura: dibuja el estado y devuelve acciones. */
-@OptIn(ExperimentalLayoutApi::class)
+/**
+ * Vista pura: dibuja el estado y devuelve acciones.
+ *
+ * Usa el diseño lista-detalle: en pantallas anchas (escritorio, web) se ven a la
+ * vez la lista de locales y la carta del elegido; en pantallas estrechas
+ * (móvil) se ve un panel cada vez y se navega de uno a otro.
+ */
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 fun RestaurantesScreen(
     state: RestaurantesState,
@@ -91,22 +105,37 @@ fun RestaurantesScreen(
     onCrearRestauranteClick: () -> Unit,
     onElegir: (Restaurante, Boolean) -> Unit
 ) {
+    // El navigator gestiona qué panel se ve. Hace de NavController de este diseño
+    // y guarda como clave el nombre del local seleccionado
+    val navigator = rememberListDetailPaneScaffoldNavigator<String>()
+
+    // navigateTo y navigateBack se lanzan en una corrutina
+    val scope = rememberCoroutineScope()
+
+    // Con pantalla estrecha y la carta abierta, "Volver" regresa a la lista
+    val carta_abierta = navigator.canNavigateBack()
+
+    // Local cuya carta se muestra: se busca por la clave que guarda el navigator
+    val localSeleccionado = navigator.currentDestination?.contentKey?.let { clave ->
+        state.restaurantes.firstOrNull { it.nom == clave }
+    }
+
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        modifier = Modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        // Cabecera común a los dos paneles
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Desde la carta, "Volver" cierra la carta; desde la lista, sale
             OutlinedButton(onClick = {
-                if (state.abierto != null) onAction(RestaurantesAction.CerrarCarta)
+                if (carta_abierta) scope.launch { navigator.navigateBack() }
                 else onVolverClick()
             }) { Text(stringResource(Res.string.common_volver)) }
 
-            if (state.abierto == null) {
+            if (!carta_abierta) {
                 Button(onClick = onCrearRestauranteClick) {
                     Text(stringResource(Res.string.restaurante_anadir_local))
                 }
@@ -125,16 +154,54 @@ fun RestaurantesScreen(
             Text(aviso, color = MaterialTheme.colorScheme.error)
         }
 
-        val abierto = state.abierto
-        if (abierto == null) {
-            ListaDeLocales(state = state, onAction = onAction)
-        } else {
-            CartaDelLocal(
-                restaurante = abierto,
-                mostrarCita = state.persona != null,
-                onElegir = { onElegir(abierto, state.luegoPersona) }
-            )
-        }
+        ListDetailPaneScaffold(
+            modifier = Modifier.weight(1f),
+            directive = navigator.scaffoldDirective,
+            value = navigator.scaffoldValue,
+            listPane = {
+                // Panel de la lista: al pulsar un local se navega al panel de detalle
+                AnimatedPane {
+                    Column(
+                        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        ListaDeLocales(
+                            state = state,
+                            onAction = onAction,
+                            onLocalClick = { local ->
+                                scope.launch {
+                                    navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, local.nom)
+                                }
+                            }
+                        )
+                    }
+                }
+            },
+            detailPane = {
+                // Panel de detalle: la carta del local elegido
+                AnimatedPane {
+                    Column(
+                        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        if (localSeleccionado != null) {
+                            CartaDelLocal(
+                                restaurante = localSeleccionado,
+                                mostrarCita = state.persona != null,
+                                onElegir = { onElegir(localSeleccionado, state.luegoPersona) }
+                            )
+                        } else {
+                            // En escritorio el panel está a la vista aunque no haya elección
+                            Text(
+                                text = stringResource(Res.string.restaurante_selecciona_local),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+        )
     }
 }
 
@@ -143,7 +210,8 @@ fun RestaurantesScreen(
 @Composable
 private fun ListaDeLocales(
     state: RestaurantesState,
-    onAction: (RestaurantesAction) -> Unit
+    onAction: (RestaurantesAction) -> Unit,
+    onLocalClick: (Restaurante) -> Unit
 ) {
     // Buscador por nombre
     OutlinedTextField(
@@ -257,7 +325,8 @@ private fun ListaDeLocales(
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable { onAction(RestaurantesAction.AbrirCarta(local)) },
+                //cambiado
+                .clickable { onLocalClick(local) },
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
         ) {
             Column(Modifier.padding(16.dp)) {

@@ -51,6 +51,8 @@ kotlin {
             implementation(libs.ktor.client.okhttp)
         }
         commonMain.dependencies {
+
+
             implementation("org.jetbrains.androidx.navigation:navigation-compose:2.10.0-rc01")
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
@@ -69,6 +71,9 @@ kotlin {
             implementation(libs.ktor.client.core)
             implementation(libs.ktor.client.content.negotiation)
             implementation(libs.ktor.serialization.kotlinx.json)
+            implementation("org.jetbrains.compose.material3.adaptive:adaptive:1.3.0")
+            implementation("org.jetbrains.compose.material3.adaptive:adaptive-layout:1.3.0")
+            implementation("org.jetbrains.compose.material3.adaptive:adaptive-navigation:1.3.0")
         }
         jvmMain.dependencies {
             implementation(libs.ktor.client.cio)

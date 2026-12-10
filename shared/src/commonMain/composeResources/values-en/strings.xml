@@ -209,7 +209,7 @@
     <string name="adj_plato_vegetariano">Vegetarian</string>
     <string name="adj_plato_saludable">Healthy</string>
     <string name="adj_plato_celiaco">Celiac</string>
-
+    <string name="restaurante_selecciona_local">Select a place to see its menu</string>
 
     <!-- ===================== Nombres de los meses (CalendarioScreen / Fechas) ===================== -->
     <string-array name="meses">

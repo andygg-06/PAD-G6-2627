@@ -212,6 +212,8 @@
     <string name="adj_plato_celiaco">Celiaco</string>
 
 
+    <string name="restaurante_selecciona_local">Selecciona un local para ver su carta</string>
+
     <!-- ===================== Nombres de los meses (CalendarioScreen / Fechas) ===================== -->
     <string-array name="meses">
         <item>Enero</item>
