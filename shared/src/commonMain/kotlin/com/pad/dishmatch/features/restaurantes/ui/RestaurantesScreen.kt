@@ -1,5 +1,7 @@
 package com.pad.dishmatch.features.restaurantes.ui
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -125,15 +127,24 @@ fun RestaurantesScreen(
             Text(aviso, color = MaterialTheme.colorScheme.error)
         }
 
-        val abierto = state.abierto
-        if (abierto == null) {
-            ListaDeLocales(state = state, onAction = onAction)
-        } else {
-            CartaDelLocal(
-                restaurante = abierto,
-                mostrarCita = state.persona != null,
-                onElegir = { onElegir(abierto, state.luegoPersona) }
-            )
+        // Entrar en la carta de un local y volver a la lista era un cambio
+        // seco. Con el fundido se entiende que se está entrando y saliendo
+        Crossfade(targetState = state.abierto, animationSpec = tween(300)) { abierto ->
+            // Crossfade coloca su contenido dentro de un Box, y un Box apila
+            // los hijos unos encima de otros. ListaDeLocales y CartaDelLocal
+            // sueltan varios elementos seguidos contando con que los ordene
+            // una Column, así que hay que darles la suya o se superponen
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                if (abierto == null) {
+                    ListaDeLocales(state = state, onAction = onAction)
+                } else {
+                    CartaDelLocal(
+                        restaurante = abierto,
+                        mostrarCita = state.persona != null,
+                        onElegir = { onElegir(abierto, state.luegoPersona) }
+                    )
+                }
+            }
         }
     }
 }
