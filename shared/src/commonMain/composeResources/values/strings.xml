@@ -52,6 +52,7 @@
     <string name="home_cita_fecha">Día %1$s a las %2$s</string>
     <string name="home_cita_con">Con %1$s en %2$s</string>
     <string name="home_ver">Ver →</string>
+    <string name="home_saludo">¡Hola, %1$s!</string>
     <string name="home_titulo">¿Con quién comes hoy?</string>
     <string name="home_conocer_titulo">Conocer a alguien</string>
     <string name="home_conocer_desc">Personas con tus mismos gustos, cerca de ti</string>
@@ -118,7 +119,7 @@
     <string name="conocer_nombre_edad">%1$s, %2$s años</string>
     <string name="conocer_dieta">Dieta: %1$s</string>
     <string name="conocer_personalidad">Personalidad: %1$s</string>
-    <string name="conocer_coincidencias">Coincidís en %1$s gustos de dieta</string>
+    <string name="conocer_coincidencias">Gustos de dieta en común: %1$s</string>
     <string name="conocer_pasar">Pasar</string>
     <string name="conocer_aceptar_cita">¿Aceptar cita en %1$s?</string>
     <string name="conocer_quedar">🍽️¡Quedar!</string>
@@ -152,6 +153,8 @@
     <!-- ===================== PerfilScreen.kt ===================== -->
     <string name="perfil_titulo">Tu perfil</string>
     <string name="perfil_subtitulo">Esto es lo que usamos para recomendarte sitios y personas.</string>
+    <string name="perfil_seccion_foto">FOTO DE PERFIL</string>
+    <string name="perfil_foto_ninguna">Sin foto</string>
     <string name="perfil_seccion_basicos">DATOS BÁSICOS</string>
     <string name="perfil_nombre">Nombre</string>
     <string name="perfil_biografia">Biografía</string>

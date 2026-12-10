@@ -1,7 +1,10 @@
 package com.pad.dishmatch.features.miperfil.ui
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -9,22 +12,27 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -45,7 +53,9 @@ import dishmatch.shared.generated.resources.common_volver
 import dishmatch.shared.generated.resources.perfil_biografia
 import dishmatch.shared.generated.resources.perfil_biografia_hint
 import dishmatch.shared.generated.resources.perfil_cerrar_sesion
+import dishmatch.shared.generated.resources.perfil_foto_ninguna
 import dishmatch.shared.generated.resources.perfil_seccion_basicos
+import dishmatch.shared.generated.resources.perfil_seccion_foto
 import dishmatch.shared.generated.resources.perfil_seccion_buscas
 import dishmatch.shared.generated.resources.perfil_seccion_dieta
 import dishmatch.shared.generated.resources.perfil_seccion_eres
@@ -55,6 +65,20 @@ import dishmatch.shared.generated.resources.perfil_titulo
 import org.jetbrains.compose.resources.stringResource
 
 private const val MAX_BIO = 200
+
+/**
+ * Fotos de perfil que puede elegir el usuario.
+ *
+ * No son imágenes de la galería del teléfono: eso necesitaría un selector
+ * propio de cada plataforma, y la aplicación tiene que funcionar igual en
+ * Android, escritorio y web. Son caras y platos, que es lo que pide una
+ * aplicación de quedadas para comer, y se guardan dentro del perfil como
+ * cualquier otro dato.
+ */
+private val FOTOS_PERFIL = listOf(
+    "🙂", "😎", "🤩", "🥳", "😋", "🤓",
+    "🍕", "🍣", "🌮", "🍜", "🥗", "🍰", "☕", "🍷"
+)
 
 // ScreenRoot: conecta el ViewModel con la pantalla y gestiona la navegación
 @Composable
@@ -97,17 +121,42 @@ fun PerfilScreen(
             Text(stringResource(Res.string.common_volver))
         }
 
-        Text(
-            text = stringResource(Res.string.perfil_titulo),
-            fontWeight = FontWeight.Bold,
-            fontSize = 24.sp
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Avatar(nombre = perfil.nombre, foto = perfil.foto)
+            Column {
+                Text(
+                    text = stringResource(Res.string.perfil_titulo),
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 24.sp
+                )
+                Text(
+                    text = stringResource(Res.string.perfil_subtitulo),
+                    fontSize = 13.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
 
-        Text(
-            text = stringResource(Res.string.perfil_subtitulo),
-            fontSize = 13.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Seccion(stringResource(Res.string.perfil_seccion_foto)) {
+            ChipOpcion(
+                texto = stringResource(Res.string.perfil_foto_ninguna),
+                marcada = perfil.foto == null
+            ) {
+                onAction(PerfilAction.CambiarFoto(null))
+            }
+            for (foto in FOTOS_PERFIL) {
+                FotoElegible(
+                    foto = foto,
+                    marcada = perfil.foto == foto
+                ) {
+                    onAction(PerfilAction.CambiarFoto(foto))
+                }
+            }
+        }
 
         TituloSeccion(stringResource(Res.string.perfil_seccion_basicos))
 
@@ -139,7 +188,7 @@ fun PerfilScreen(
 
         Seccion(stringResource(Res.string.perfil_seccion_dieta)) {
             for (opcion in AdjPlato.entries) {
-                FilaOpcion(stringResource(opcion.adj), opcion in perfil.dieta) {
+                ChipOpcion(stringResource(opcion.adj), opcion in perfil.dieta) {
                     onAction(PerfilAction.AlternarDieta(opcion))
                 }
             }
@@ -147,7 +196,7 @@ fun PerfilScreen(
 
         Seccion(stringResource(Res.string.perfil_seccion_eres)) {
             for (opcion in AdjPersonas.entries) {
-                FilaOpcion(stringResource(opcion.adj), opcion in perfil.personalidad) {
+                ChipOpcion(stringResource(opcion.adj), opcion in perfil.personalidad) {
                     onAction(PerfilAction.AlternarPersonalidad(opcion))
                 }
             }
@@ -155,7 +204,7 @@ fun PerfilScreen(
 
         Seccion(stringResource(Res.string.perfil_seccion_buscas)) {
             for (opcion in AdjPersonas.entries) {
-                FilaOpcion(stringResource(opcion.adj), opcion in perfil.busco) {
+                ChipOpcion(stringResource(opcion.adj), opcion in perfil.busco) {
                     onAction(PerfilAction.AlternarBusco(opcion))
                 }
             }
@@ -163,7 +212,7 @@ fun PerfilScreen(
 
         Seccion(stringResource(Res.string.perfil_seccion_restaurantes)) {
             for (opcion in AdjRestaurante.entries) {
-                FilaOpcion(stringResource(opcion.adj), opcion in perfil.estilosRestaurante) {
+                ChipOpcion(stringResource(opcion.adj), opcion in perfil.estilosRestaurante) {
                     onAction(PerfilAction.AlternarEstilo(opcion))
                 }
             }
@@ -211,7 +260,14 @@ private fun TituloSeccion(titulo: String) {
     )
 }
 
-/**titulo de seccion y las casillas agrupadas dentro de una tarjeta */
+/**
+ * Título de sección y sus opciones dentro de una tarjeta.
+ *
+ * Las opciones son chips que van saltando de línea, no casillas apiladas: es
+ * lo mismo que ya hacen las pantallas de Conocer y de Restaurantes con estas
+ * mismas listas, y deja el perfil en un tercio de alto.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Seccion(titulo: String, contenido: @Composable () -> Unit) {
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -223,30 +279,84 @@ private fun Seccion(titulo: String, contenido: @Composable () -> Unit) {
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow
             )
         ) {
-            Column(modifier = Modifier.padding(vertical = 6.dp, horizontal = 6.dp)) {
+            FlowRow(
+                modifier = Modifier.padding(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 contenido()
             }
         }
     }
 }
 
-/**una casilla: se puede pulsar toda la fila, no solo el cuadradito*/
+/** Una opción del perfil: pulsada o no. */
 @Composable
-private fun FilaOpcion(
+private fun ChipOpcion(
     texto: String,
     marcada: Boolean,
-    onCambiar: (Boolean) -> Unit
+    onCambiar: () -> Unit
 ) {
-    Row(
+    FilterChip(
+        selected = marcada,
+        onClick = onCambiar,
+        label = { Text(texto) }
+    )
+}
+
+/**
+ * La foto del perfil dentro de un círculo. Si el usuario no ha elegido
+ * ninguna, se enseña la inicial de su nombre, para que el perfil nunca
+ * aparezca sin cara.
+ */
+@Composable
+private fun Avatar(nombre: String, foto: String?) {
+    val inicial = nombre.trim().firstOrNull()?.uppercase() ?: "?"
+
+    Box(
         modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onCambiar(!marcada) },
-        verticalAlignment = Alignment.CenterVertically
+            .size(64.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.primaryContainer),
+        contentAlignment = Alignment.Center
     ) {
-        Checkbox(
-            checked = marcada,
-            onCheckedChange = onCambiar
-        )
-        Text(text = texto)
+        if (foto != null) {
+            Text(text = foto, fontSize = 34.sp)
+        } else {
+            Text(
+                text = inicial,
+                fontSize = 26.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+        }
+    }
+}
+
+/** Una de las fotos del catálogo: redonda, y con borde cuando es la elegida. */
+@Composable
+private fun FotoElegible(
+    foto: String,
+    marcada: Boolean,
+    onElegir: () -> Unit
+) {
+    val borde = if (marcada) 2.dp else 0.dp
+    val colorBorde =
+        if (marcada) MaterialTheme.colorScheme.primary
+        else MaterialTheme.colorScheme.surfaceContainerLow
+
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .background(
+                if (marcada) MaterialTheme.colorScheme.primaryContainer
+                else MaterialTheme.colorScheme.surfaceContainerHighest
+            )
+            .border(width = borde, color = colorBorde, shape = CircleShape)
+            .clickable(onClick = onElegir),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(text = foto, fontSize = 22.sp)
     }
 }

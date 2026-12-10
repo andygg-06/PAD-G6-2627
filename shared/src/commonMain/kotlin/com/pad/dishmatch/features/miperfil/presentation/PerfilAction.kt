@@ -8,6 +8,7 @@ import com.pad.dishmatch.features.restaurantes.domain.model.AdjRestaurante
 sealed interface PerfilAction {
     data class CambiarNombre(val nombre: String) : PerfilAction
     data class CambiarBiografia(val biografia: String) : PerfilAction
+    data class CambiarFoto(val foto: String?) : PerfilAction
     data class AlternarDieta(val opcion: AdjPlato) : PerfilAction
     data class AlternarPersonalidad(val opcion: AdjPersonas) : PerfilAction
     data class AlternarBusco(val opcion: AdjPersonas) : PerfilAction

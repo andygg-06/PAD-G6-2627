@@ -1,5 +1,11 @@
 package com.pad.dishmatch.features.home.presentation
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -16,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -43,6 +50,7 @@ import dishmatch.shared.generated.resources.home_mi_perfil
 import dishmatch.shared.generated.resources.home_proximo_plan
 import dishmatch.shared.generated.resources.home_restaurante_desc
 import dishmatch.shared.generated.resources.home_restaurante_titulo
+import dishmatch.shared.generated.resources.home_saludo
 import dishmatch.shared.generated.resources.home_titulo
 import dishmatch.shared.generated.resources.home_ver
 import dishmatch.shared.generated.resources.ic_ajustes
@@ -67,6 +75,8 @@ private val ANCHO_ESCRITORIO = 840.dp
 
 @Composable
 fun PaginaPrincipal(
+    nombre: String = "",
+    fotoPerfil: String? = null,
     proximaCita: Cita? = null,
     onIrCalendario: () -> Unit,
     onIrMapa: () -> Unit,
@@ -107,6 +117,8 @@ fun PaginaPrincipal(
                         .padding(horizontal = 20.dp, vertical = 18.dp)
                 ) {
                     ContenidoPrincipal(
+                        nombre = nombre,
+                        fotoPerfil = fotoPerfil,
                         proximaCita = proximaCita,
                         onIrCalendario = onIrCalendario,
                         onIrPerfil = onIrPerfil,
@@ -124,6 +136,8 @@ fun PaginaPrincipal(
                     .padding(horizontal = 20.dp, vertical = 18.dp)
             ) {
                 ContenidoPrincipal(
+                    nombre = nombre,
+                    fotoPerfil = fotoPerfil,
                     proximaCita = proximaCita,
                     onIrCalendario = onIrCalendario,
                     onIrPerfil = onIrPerfil,
@@ -149,6 +163,8 @@ fun PaginaPrincipal(
 //cabecera, proxima cita y las dos acciones principales lo que esta a derecha en escritorio
 @Composable
 private fun ContenidoPrincipal(
+    nombre: String,
+    fotoPerfil: String?,
     proximaCita: Cita?,
     onIrCalendario: () -> Unit,
     onIrPerfil: () -> Unit,
@@ -181,69 +197,45 @@ private fun ContenidoPrincipal(
                 .clickable(onClick = onIrPerfil),
             contentAlignment = Alignment.Center
         ) {
-            Image(
-                painter = painterResource(Res.drawable.ic_perfil),
-                contentDescription = stringResource(Res.string.home_mi_perfil),
-                modifier = Modifier.size(26.dp)
-            )
+            // Si el usuario ha elegido una foto de perfil, es ella la que
+            // sale aquí; si no, el icono generico de siempre
+            if (fotoPerfil != null) {
+                Text(text = fotoPerfil, fontSize = 24.sp)
+            } else {
+                Image(
+                    painter = painterResource(Res.drawable.ic_perfil),
+                    contentDescription = stringResource(Res.string.home_mi_perfil),
+                    modifier = Modifier.size(26.dp)
+                )
+            }
         }
+    }
+
+    // El nombre sale de la cuenta abierta. Si está vacío no se enseña el
+    // saludo, para no escribir "¡Hola, !"
+    if (nombre.isNotBlank()) {
+        Spacer(modifier = Modifier.height(16.dp))
+        Text(
+            text = stringResource(Res.string.home_saludo, nombre),
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 
     Spacer(modifier = Modifier.height(20.dp))
 
-    //proxima cita, solo si la hay
-    if (proximaCita != null) {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onIrCalendario),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer
-            )
-        ) {
-            Row(
-                modifier = Modifier.padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text("📅", fontSize = 28.sp)
-                Spacer(modifier = Modifier.width(14.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(Res.string.home_proximo_plan),
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = stringResource(
-                            Res.string.home_cita_fecha,
-                            proximaCita.diaMes,
-                            proximaCita.hora
-                        ),
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                    Text(
-                        text = stringResource(
-                            Res.string.home_cita_con,
-                            proximaCita.personaNombre,
-                            proximaCita.restauranteNombre
-                        ),
-                        fontSize = 13.sp,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
-                Text(
-                    text = stringResource(Res.string.home_ver),
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontSize = 14.sp
-                )
-            }
+    // La cita la carga el ViewModel un instante despues de dibujarse la
+    // pantalla, asi que la tarjeta no aparece de golpe: entra con un fundido
+    // mientras se despliega, y se repliega igual cuando se cancela el plan
+    AnimatedVisibility(
+        visible = proximaCita != null,
+        enter = fadeIn(tween(350)) + expandVertically(tween(350)),
+        exit = fadeOut(tween(200)) + shrinkVertically(tween(200))
+    ) {
+        if (proximaCita != null) {
+            TarjetaProximaCita(cita = proximaCita, onIrCalendario = onIrCalendario)
         }
-        Spacer(modifier = Modifier.height(20.dp))
     }
 
     Text(
@@ -270,6 +262,77 @@ private fun ContenidoPrincipal(
         imagen = Res.drawable.ic_restaurante,
         onClick = onIrRestaurante
     )
+}
+
+/**
+ * Tarjeta del próximo plan: día, hora, con quién y dónde.
+ *
+ * Está aparte para que AnimatedVisibility reciba un solo hijo y la pantalla
+ * principal se siga leyendo de arriba abajo.
+ */
+@Composable
+private fun TarjetaProximaCita(cita: Cita, onIrCalendario: () -> Unit) {
+    Column {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onIrCalendario),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer
+            )
+        ) {
+            Row(
+                modifier = Modifier.padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(46.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(text = "📅", fontSize = 26.sp)
+                }
+                Spacer(modifier = Modifier.width(14.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(Res.string.home_proximo_plan),
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = stringResource(
+                            Res.string.home_cita_fecha,
+                            cita.diaMes,
+                            cita.hora
+                        ),
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                    Text(
+                        text = stringResource(
+                            Res.string.home_cita_con,
+                            cita.personaNombre,
+                            cita.restauranteNombre
+                        ),
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
+                Text(
+                    text = stringResource(Res.string.home_ver),
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontSize = 14.sp
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(20.dp))
+    }
 }
 
 @Composable

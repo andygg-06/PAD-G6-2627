@@ -20,6 +20,7 @@ fun onAction(action: PerfilAction) {
         when (action) {
             is PerfilAction.CambiarNombre -> editar { it.copy(nombre = action.nombre) }
             is PerfilAction.CambiarBiografia -> editar { it.copy(biografia = action.biografia) }
+            is PerfilAction.CambiarFoto -> editar { it.copy(foto = action.foto) }
             is PerfilAction.AlternarDieta -> editar { it.copy(dieta = it.dieta.alternar(action.opcion)) }
             is PerfilAction.AlternarPersonalidad -> editar { it.copy(personalidad = it.personalidad.alternar(action.opcion)) }
             is PerfilAction.AlternarBusco -> editar { it.copy(busco = it.busco.alternar(action.opcion)) }

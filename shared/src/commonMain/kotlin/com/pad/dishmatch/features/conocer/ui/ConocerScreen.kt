@@ -1,6 +1,15 @@
 package com.pad.dishmatch.features.conocer.ui
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -8,7 +17,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -23,7 +34,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pad.dishmatch.features.conocer.presentation.ConocerAction
 import com.pad.dishmatch.features.conocer.presentation.ConocerState
@@ -168,12 +182,52 @@ fun ConocerScreen(
                 }
             }
         } else {
-            TarjetaPersona(
-                persona = actual,
-                coincidencias = state.coincidenciasDeDieta(actual),
-                restaurante = restaurante,
-                onPasar = { onAction(ConocerAction.Pasar) },
-                onQuedar = { onAction(ConocerAction.Quedar(actual)) }
+            // Al pulsar "Pasar", la ficha de la persona siguiente entra desde
+            // la derecha mientras la anterior se va por la izquierda. Sin esto
+            // el texto se sustituía de golpe y no se notaba el cambio
+            AnimatedContent(
+                targetState = actual,
+                transitionSpec = {
+                    val entra = slideInHorizontally(tween(300)) { ancho -> ancho / 4 } +
+                        fadeIn(tween(300))
+                    val sale = slideOutHorizontally(tween(300)) { ancho -> -ancho / 4 } +
+                        fadeOut(tween(300))
+                    entra togetherWith sale
+                }
+            ) { persona ->
+                TarjetaPersona(
+                    persona = persona,
+                    coincidencias = state.coincidenciasDeDieta(persona),
+                    restaurante = restaurante,
+                    onPasar = { onAction(ConocerAction.Pasar) },
+                    onQuedar = { onAction(ConocerAction.Quedar(persona)) }
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Cara de la persona: su foto de perfil, o la inicial del nombre si no tiene.
+ * Es el mismo criterio que la pantalla de perfil.
+ */
+@Composable
+private fun CaraPersona(nombre: String, foto: String?) {
+    Box(
+        modifier = Modifier
+            .size(52.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.primaryContainer),
+        contentAlignment = Alignment.Center
+    ) {
+        if (foto != null) {
+            Text(text = foto, fontSize = 28.sp)
+        } else {
+            Text(
+                text = nombre.trim().firstOrNull()?.uppercase() ?: "?",
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
             )
         }
     }
@@ -193,13 +247,31 @@ private fun TarjetaPersona(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(
-                text = stringResource(Res.string.conocer_nombre_edad, persona.nombre, persona.edad),
-                style = MaterialTheme.typography.headlineSmall
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                CaraPersona(nombre = persona.nombre, foto = persona.foto)
+                Text(
+                    text = stringResource(Res.string.conocer_nombre_edad, persona.nombre, persona.edad),
+                    style = MaterialTheme.typography.headlineSmall
+                )
+            }
             Text(persona.biografia)
-            Text(stringResource(Res.string.conocer_dieta, persona.dieta.map {stringResource(it.adj) }))
-            Text(stringResource(Res.string.conocer_personalidad, persona.personalidad.map { stringResource(it.adj) }))
+            Text(
+                stringResource(
+                    Res.string.conocer_dieta,
+                    // .map deja una List, y una List se imprime con corchetes:
+                    // [Vegetariano, Saludable]. joinToString la convierte en texto
+                    persona.dieta.map { stringResource(it.adj) }.joinToString(", ")
+                )
+            )
+            Text(
+                stringResource(
+                    Res.string.conocer_personalidad,
+                    persona.personalidad.map { stringResource(it.adj) }.joinToString(", ")
+                )
+            )
             Text(stringResource(Res.string.conocer_coincidencias, coincidencias))
 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
