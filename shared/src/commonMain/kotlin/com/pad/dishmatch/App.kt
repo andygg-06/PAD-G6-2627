@@ -1,5 +1,10 @@
 package com.pad.dishmatch
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -212,9 +217,22 @@ fun App(
 
 
 
+                    // La diapositiva 47 del tema 7 nombra scaleIn, fadeIn, scaleOut y
+                    // fadeOut como las transiciones de entrada y salida de un panel.
+                    // Puestas aquí valen para toda la navegación: ningún cambio de
+                    // pantalla es ya un corte seco, y al volver atrás el gesto se
+                    // invierte, que es lo que el usuario espera
                     NavHost(
                         navController = navController,
-                        startDestination = if (cuenta != null) Route.Principal else Route.Login
+                        startDestination = if (cuenta != null) Route.Principal else Route.Login,
+                        enterTransition = {
+                            fadeIn(tween(250)) + scaleIn(tween(250), initialScale = 0.96f)
+                        },
+                        exitTransition = { fadeOut(tween(200)) },
+                        popEnterTransition = { fadeIn(tween(250)) },
+                        popExitTransition = {
+                            fadeOut(tween(200)) + scaleOut(tween(200), targetScale = 0.96f)
+                        }
                     ) {
                         composable<Route.Login> {
                             ConIdioma(idioma) {
@@ -245,6 +263,8 @@ fun App(
                         composable<Route.Principal> {
                             ConIdioma(idioma) {
                                 PaginaPrincipal(
+                                    nombre = perfil.nombre,
+                                    fotoPerfil = perfil.foto,
                                     proximaCita = calendarioState.todasLasCitas.firstOrNull(),
                                     onIrCalendario = { navegarA(Route.Calendario) },
                                     onIrMapa = { navegarA(Route.Mapa) },

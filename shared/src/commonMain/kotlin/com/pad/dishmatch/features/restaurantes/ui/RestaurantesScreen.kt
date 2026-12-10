@@ -1,5 +1,7 @@
 package com.pad.dishmatch.features.restaurantes.ui
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -154,6 +156,7 @@ fun RestaurantesScreen(
             Text(aviso, color = MaterialTheme.colorScheme.error)
         }
 
+
         ListDetailPaneScaffold(
             modifier = Modifier.weight(1f),
             directive = navigator.scaffoldDirective,
@@ -202,6 +205,7 @@ fun RestaurantesScreen(
                 }
             }
         )
+
     }
 }
 
